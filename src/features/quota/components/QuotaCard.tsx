@@ -16,6 +16,7 @@ import {
   isThemeSurfaceIconProvider,
 } from '@/features/authFiles/constants';
 import { bindQuotaClasses } from '../types';
+import { planValueClassForTier, resolveClaudeCardTier } from '../cardTier';
 import { QUOTA_ADAPTERS, type QuotaCardState } from '../providers';
 import { isQuotaRefreshDisabled, type QuotaFileEntry } from '../logic';
 import { useClaudeResetGrants } from '../providers/claude/ClaudeResetGrants';
@@ -152,7 +153,12 @@ export function QuotaCard(props: QuotaCardProps) {
         {entry.type === 'claude' && quota && (
           <div className={quotaClasses.codexPlan}>
             {(quota as ClaudeQuotaState).planType && (
-              <span className={quotaClasses.codexPlanValue}>
+              <span
+                className={planValueClassForTier(
+                  resolveClaudeCardTier((quota as ClaudeQuotaState).planType),
+                  quotaClasses
+                )}
+              >
                 {t(`claude_quota.${(quota as ClaudeQuotaState).planType}`)}
               </span>
             )}
