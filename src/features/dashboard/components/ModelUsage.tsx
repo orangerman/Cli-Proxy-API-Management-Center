@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores';
 import { apiClient } from '@/services/api/client';
 import { usageSummaryApi, type UsageSummary } from '@/services/api/usageSummary';
 import { callerDevice } from '../utils';
+import { TodayStatus } from './TodayStatus';
 import {
   localDateValue,
   presetUsageDates,
@@ -20,8 +21,8 @@ export function ModelUsage({ refreshSignal = 0 }: { refreshSignal?: number }) {
   const connected = useAuthStore((state) => state.connectionStatus === 'connected');
   const apiBase = useAuthStore((state) => state.apiBase);
   const managementKey = useAuthStore((state) => state.managementKey);
-  const [period, setPeriod] = useState<UsagePeriod>('7d');
-  const [dates, setDates] = useState(() => presetUsageDates('7d'));
+  const [period, setPeriod] = useState<UsagePeriod>('today');
+  const [dates, setDates] = useState(() => presetUsageDates('today'));
   const [clientIP, setClientIP] = useState('');
   const [result, setResult] = useState<{
     revision: number;
@@ -122,6 +123,9 @@ export function ModelUsage({ refreshSignal = 0 }: { refreshSignal?: number }) {
 
   return (
     <section className={styles.section} aria-labelledby="model-usage-title" aria-busy={loading}>
+      {period === 'today' && (
+        <TodayStatus data={data} connected={connected} loading={loading} error={error} />
+      )}
       <header className={styles.header}>
         <h1 id="model-usage-title">{t('dashboard_usage.title')}</h1>
         <button
@@ -213,9 +217,6 @@ export function ModelUsage({ refreshSignal = 0 }: { refreshSignal?: number }) {
         <div>
           <span>{t('dashboard_usage.cost')}</span>
           <strong>{data && totals.requests > totals.unpriced ? money(totals.cost) : dash}</strong>
-          {data && totals.unpriced > 0 && (
-            <small>{t('dashboard_usage.unpriced', { count: totals.unpriced })}</small>
-          )}
         </div>
       </div>
       <div className={styles.tableWrap}>
@@ -249,20 +250,8 @@ export function ModelUsage({ refreshSignal = 0 }: { refreshSignal?: number }) {
                 </td>
                 <td>{count(row.cacheReadTokens)}</td>
                 <td>{count(row.cacheWriteTokens)}</td>
-                <td>
-                  {count(row.totalTokens)}
-                  {row.unclassifiedTokens > 0 && (
-                    <small>
-                      {t('dashboard_usage.unclassified', { count: count(row.unclassifiedTokens) })}
-                    </small>
-                  )}
-                </td>
-                <td>
-                  {row.requests > row.unpricedRequests ? money(row.estimatedCostUsd) : dash}
-                  {row.unpricedRequests > 0 && (
-                    <small>{t('dashboard_usage.unpriced', { count: row.unpricedRequests })}</small>
-                  )}
-                </td>
+                <td>{count(row.totalTokens)}</td>
+                <td>{row.requests > row.unpricedRequests ? money(row.estimatedCostUsd) : dash}</td>
               </tr>
             ))}
             {!data?.models.length && (
