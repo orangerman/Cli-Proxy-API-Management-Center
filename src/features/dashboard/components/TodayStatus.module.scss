@@ -1,5 +1,4 @@
 .bar {
-  --status-color: var(--text-tertiary);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -7,19 +6,8 @@
   margin-bottom: 24px;
   padding: 16px 20px;
   border: 1px solid var(--border-color);
-  border-left: 3px solid var(--status-color);
   border-radius: 10px;
   background: var(--bg-tertiary);
-
-  &[data-tone='good'] {
-    --status-color: var(--success-color);
-  }
-  &[data-tone='warning'] {
-    --status-color: var(--amber-color);
-  }
-  &[data-tone='critical'] {
-    --status-color: var(--error-color);
-  }
 }
 
 .label,

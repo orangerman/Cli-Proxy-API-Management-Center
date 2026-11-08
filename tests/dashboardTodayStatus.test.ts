@@ -40,6 +40,16 @@ const render = (data: ReturnType<typeof summary> | null, overrides = {}) =>
   );
 
 describe('today stability strip', () => {
+  test('keeps a neutral border without a colored status accent', () => {
+    const styles = readFileSync(
+      'src/features/dashboard/components/TodayStatus.module.scss',
+      'utf8'
+    );
+    expect(styles).toContain('border: 1px solid var(--border-color)');
+    expect(styles).not.toContain('border-left:');
+    expect(styles).not.toContain('--status-color');
+  });
+
   test('uses aggregate request success rate and the existing verdict thresholds', () => {
     for (const [failed, tone] of [
       [5, 'good'],
