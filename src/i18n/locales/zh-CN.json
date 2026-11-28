@@ -2456,5 +2456,16 @@
     "caller_local": "本机",
     "caller_unknown": "未知",
     "caller_label": "{{name}}（{{ip}}）"
+  },
+  "dashboard_tps": {
+    "title": "模型生成速度",
+    "live": "实时 · 最近 60 秒",
+    "daily": "近 7 天日均 TPS",
+    "samples": "有效请求 {{value}} 次",
+    "empty": "最近 60 秒暂无有效样本",
+    "recording_disabled": "用量记录已关闭",
+    "unavailable": "当前 CPA 后端版本不支持 TPS",
+    "failed": "暂时无法读取 TPS 数据",
+    "definition": "每秒输出 token 数，根据成功流式请求从首个有效 token 到生成结束的耗时计算。"
   }
 }

@@ -2458,5 +2458,16 @@
     "caller_local": "이 컴퓨터",
     "caller_unknown": "알 수 없음",
     "caller_label": "{{name}} ({{ip}})"
+  },
+  "dashboard_tps": {
+    "title": "모델 생성 속도",
+    "live": "실시간 · 최근 60초",
+    "daily": "일평균 TPS · 최근 7일",
+    "samples": "표본 {{value}}건",
+    "empty": "최근 60초 동안 유효한 표본이 없습니다",
+    "recording_disabled": "사용량 기록이 꺼져 있습니다",
+    "unavailable": "현재 CPA 백엔드 버전은 TPS를 지원하지 않습니다",
+    "failed": "TPS 데이터를 불러오지 못했습니다",
+    "definition": "성공한 스트리밍 요청에서 첫 번째 유효 토큰을 감지한 시점부터 생성 완료까지의 초당 출력 토큰 수입니다."
   }
 }

@@ -2458,5 +2458,16 @@
     "error": "Bağlama Başarısız Oldu. Lütfen Yeniden Başla.",
     "unsupported": "Bu Arka Uç SIWC Bağlamayı Desteklemiyor.",
     "expired": "Bağlama Oturumunun Süresi Doldu. Lütfen Yeniden Başla."
+  },
+  "dashboard_tps": {
+    "title": "Model üretim hızı",
+    "live": "Canlı · Son 60 saniye",
+    "daily": "Günlük ortalama TPS · Son 7 gün",
+    "samples": "Örnek sayısı {{value}}",
+    "empty": "Son 60 saniyede örnek yok",
+    "recording_disabled": "Kullanım kaydı kapalı",
+    "unavailable": "Bu CPA arka uç sürümü TPS ölçümünü desteklemiyor",
+    "failed": "TPS verileri yüklenemedi",
+    "definition": "Başarılı akış isteklerinde algılanan ilk tokendan üretimin sonuna kadar ölçülen saniye başına çıktı tokenı."
   }
 }

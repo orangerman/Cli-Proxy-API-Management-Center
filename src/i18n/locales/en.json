@@ -2458,5 +2458,16 @@
     "caller_local": "Local",
     "caller_unknown": "Unknown",
     "caller_label": "{{name}} ({{ip}})"
+  },
+  "dashboard_tps": {
+    "title": "Model generation speed",
+    "live": "Live · Last 60 seconds",
+    "daily": "Daily average TPS · Last 7 days",
+    "samples": "Samples {{value}}",
+    "empty": "No samples in the last 60 seconds",
+    "recording_disabled": "Usage recording is disabled",
+    "unavailable": "This CPA backend version does not support TPS",
+    "failed": "Could not load TPS data",
+    "definition": "Output tokens per second, measured from the first recognized token to the end of successful streaming requests."
   }
 }

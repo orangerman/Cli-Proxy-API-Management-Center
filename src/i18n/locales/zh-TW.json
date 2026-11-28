@@ -2484,5 +2484,16 @@
     "caller_local": "本機",
     "caller_unknown": "未知",
     "caller_label": "{{name}}（{{ip}}）"
+  },
+  "dashboard_tps": {
+    "title": "模型生成速度",
+    "live": "即時 · 最近 60 秒",
+    "daily": "近 7 天每日平均 TPS",
+    "samples": "有效請求 {{value}} 次",
+    "empty": "最近 60 秒暫無有效樣本",
+    "recording_disabled": "用量記錄已關閉",
+    "unavailable": "目前的 CPA 後端版本不支援 TPS",
+    "failed": "暫時無法讀取 TPS 資料",
+    "definition": "每秒輸出 token 數，依成功串流請求從首個有效 token 到生成結束的耗時計算。"
   }
 }

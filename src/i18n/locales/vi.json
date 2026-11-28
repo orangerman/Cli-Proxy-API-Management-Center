@@ -2464,5 +2464,16 @@
     "caller_local": "Máy này",
     "caller_unknown": "Không xác định",
     "caller_label": "{{name}} ({{ip}})"
+  },
+  "dashboard_tps": {
+    "title": "Tốc độ tạo của mô hình",
+    "live": "Trực tiếp · 60 giây qua",
+    "daily": "TPS trung bình theo ngày · 7 ngày qua",
+    "samples": "Số mẫu {{value}}",
+    "empty": "Không có mẫu trong 60 giây qua",
+    "recording_disabled": "Đã tắt ghi nhận mức sử dụng",
+    "unavailable": "Phiên bản máy chủ CPA này không hỗ trợ TPS",
+    "failed": "Không thể tải dữ liệu TPS",
+    "definition": "Số token đầu ra mỗi giây, đo từ token đầu tiên được nhận diện đến khi yêu cầu truyền phát thành công kết thúc."
   }
 }
