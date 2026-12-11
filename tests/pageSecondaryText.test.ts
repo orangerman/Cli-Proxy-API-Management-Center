@@ -29,49 +29,22 @@ const infoTipNames = (html: string) =>
 const read = (path: string) => readFileSync(path, 'utf8');
 
 const stripSvg = (html: string) => html.replace(/<svg\b[\s\S]*?<\/svg>/g, '<svg/>');
-/** Markup of the first element opened by `marker` up to the end of its section. */
-const sectionFrom = (html: string, marker: string) => {
-  const rest = html.slice(html.indexOf(marker));
-  return rest.slice(0, rest.indexOf('</section>'));
-};
-
 describe('dashboard', () => {
-  test('stat tiles are a label and a number; definitions sit in InfoTips', async () => {
+  test('labels both throughput windows and explains the measurement', async () => {
     await i18n.changeLanguage('en');
     const html = renderPage(DashboardPage);
-    expect(infoTipNames(html)).toEqual([
-      `More information about ${i18n.t('dashboard.stat_provider_keys')}`,
-      `More information about ${i18n.t('dashboard.stat_models')}`,
-    ]);
-    expect(html).toContain(`hidden="">${i18n.t('dashboard.stat_provider_keys_hint')}</span>`);
-    expect(html).toContain(`hidden="">${i18n.t('dashboard.stat_models_hint')}</span>`);
-
-    // Disconnected (no meters): every tile ends at its number, with no caption line under it.
-    const stats = stripSvg(sectionFrom(html, `aria-label="${i18n.t('dashboard.stats_aria')}"`));
-    const tiles = stats.match(/<article\b[\s\S]*?<\/article>/g) ?? [];
-    expect(tiles).toHaveLength(4);
-    for (const tile of tiles) expect(tile).toMatch(/<\/strong><\/article>$/);
+    expect(html).toContain('aria-labelledby="dashboard-tps-title"');
+    for (const key of ['live', 'daily', 'definition']) {
+      expect(html).toContain(Bun.escapeHTML(i18n.t(`dashboard_tps.${key}`)));
+    }
   });
 
-  test('section headers are eyebrow + title, call-to-action cards are icon + title', async () => {
+  test('labels the usage section and selects today for the initial report', async () => {
     await i18n.changeLanguage('en');
-    const html = stripSvg(renderPage(DashboardPage));
-    for (const title of ['traffic_title', 'fleet_title', 'cta_title']) {
-      expect(html).toMatch(
-        new RegExp(
-          `<header[^>]*><span>[^<]*</span><h2>${i18n.t(`dashboard.${title}`)}</h2></header>`
-        )
-      );
-    }
-    const ctas = sectionFrom(html, i18n.t('dashboard.cta_title')).match(/<a\b[\s\S]*?<\/a>/g) ?? [];
-    expect(ctas).toHaveLength(6);
-    for (const card of ctas) {
-      expect(card).toMatch(
-        /^<a[^>]*><span><svg\/><\/span><span>[^<]+<\/span><span aria-hidden="true">→<\/span><\/a>$/
-      );
-    }
-    expect(ctas[3]).toContain(`>${i18n.t('nav.quota_management')}</span>`);
-    expect(read('src/features/dashboard/DashboardPage.tsx')).not.toContain('description:');
+    const html = renderPage(DashboardPage);
+    expect(html).toContain('aria-labelledby="model-usage-title"');
+    expect(html).toContain(Bun.escapeHTML(i18n.t('dashboard_usage.title')));
+    expect(html).toContain(`aria-pressed="true">${i18n.t('dashboard_usage.period_today')}</button>`);
   });
 });
 
