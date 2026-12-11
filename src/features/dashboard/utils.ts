@@ -1,5 +1,3 @@
-import { TRAFFIC_BUCKET_MINUTES } from './types';
-
 /** Only known caller addresses receive a device name. */
 export function callerDevice(ip: string): 'local' | 'macbook' | 'unknown' {
   const address = ip.toLowerCase().replace(/^::ffff:/, '');
@@ -25,6 +23,7 @@ const PROVIDER_LABELS: Record<string, string> = {
   claude: 'Claude',
   devin: 'Devin',
   meta: 'Muse (Meta)',
+  copilot: 'GitHub Copilot',
   xai: 'xAI',
   vertex: 'Vertex AI',
   openai: 'OpenAI Compatible',
@@ -33,6 +32,7 @@ const PROVIDER_LABELS: Record<string, string> = {
   kimi: 'Kimi',
   iflow: 'iFlow',
   antigravity: 'Antigravity',
+  'google-ultra': 'Google(SIWG)',
 };
 
 /**
@@ -52,11 +52,6 @@ export interface WindowParts {
 export function splitWindowMinutes(totalMinutes: number): WindowParts {
   const safe = Math.max(0, Math.round(totalMinutes));
   return { hours: Math.floor(safe / 60), minutes: safe % 60 };
-}
-
-/** 桶数 → 覆盖分钟数 */
-export function bucketsToMinutes(bucketCount: number): number {
-  return bucketCount * TRAFFIC_BUCKET_MINUTES;
 }
 
 export type MeterTone = 'good' | 'warning' | 'critical' | 'idle';

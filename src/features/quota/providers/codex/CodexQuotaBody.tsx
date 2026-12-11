@@ -1,5 +1,5 @@
 /**
- * Codex 额度渲染体：套餐 chip 行（档位见 cardTier.ts）、重置积分明细、用量窗口水位条。
+ * Codex 额度渲染体：套餐 chip 行（档位见 cardTier.ts）、宿主插槽、重置积分明细、用量窗口水位条。
  */
 
 import { useMemo } from 'react';
@@ -25,7 +25,7 @@ import { collectQuotaRowInstants, pickUrgentRowId, resetCreditRowId } from '../.
 import { planValueClassForTier, resolveCodexCardTier } from '../../cardTier';
 import type { QuotaBodyProps } from '../../types';
 
-export function CodexQuotaPlan({ quota, classes, layout }: QuotaBodyProps<CodexQuotaState>) {
+export function CodexQuotaPlan({ quota, classes, layout, planItems }: QuotaBodyProps<CodexQuotaState>) {
   const { t, i18n } = useTranslation();
   const now = useNow();
   const locale = i18n.resolvedLanguage;
@@ -72,10 +72,11 @@ export function CodexQuotaPlan({ quota, classes, layout }: QuotaBodyProps<CodexQ
         expiryDisplay ||
         creditsUnlimited ||
         creditBalance !== null ||
-        rateLimitResetCreditsAvailableCount !== null) && (
+        rateLimitResetCreditsAvailableCount !== null ||
+        planItems) && (
         <div className={classes.codexPlan}>
           {planLabel && (
-            <span className={classes.codexPlanItem}>
+            <span className={classes.codexPlanItem} data-quota-plan="">
               <span className={classes.codexPlanLabel}>{t('codex_quota.plan_label')}</span>
               <span className={planValueClass}>{planLabel}</span>
             </span>
@@ -107,13 +108,14 @@ export function CodexQuotaPlan({ quota, classes, layout }: QuotaBodyProps<CodexQ
               </span>
             </span>
           )}
+          {planItems}
         </div>
       )}
     </>
   );
 }
 
-export function CodexQuotaBody({ quota, classes, layout }: QuotaBodyProps<CodexQuotaState>) {
+export function CodexQuotaBody({ quota, classes, layout, planItems, afterPlan }: QuotaBodyProps<CodexQuotaState>) {
   const { t, i18n } = useTranslation();
   const now = useNow();
   const locale = i18n.resolvedLanguage;
@@ -129,7 +131,8 @@ export function CodexQuotaBody({ quota, classes, layout }: QuotaBodyProps<CodexQ
 
   return (
     <>
-      {layout !== 'list' && <CodexQuotaPlan quota={quota} classes={classes} />}
+      {layout !== 'list' && <CodexQuotaPlan quota={quota} classes={classes} planItems={planItems} />}
+      {afterPlan}
       {rateLimitResetCredits.length > 0 || showListResetCount ? (
         <div className={classes.codexResetCredits}>
           {showListResetCount && (

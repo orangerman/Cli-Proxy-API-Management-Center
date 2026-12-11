@@ -120,6 +120,14 @@
   }
 }
 
+.viewControls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
 .sort {
   flex: 0 0 auto;
   min-width: 148px;
@@ -196,6 +204,10 @@
 
 .providerGroup {
   min-width: 0;
+}
+
+.groupCards > [data-stacked-key] {
+  container: quota-workbench / inline-size;
 }
 
 .providerHeading {
