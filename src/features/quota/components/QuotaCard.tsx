@@ -180,6 +180,7 @@ export function QuotaCard(props: QuotaCardProps) {
           <div className={quotaClasses.codexPlan}>
             {(quota as ClaudeQuotaState).planType && (
               <span
+                data-quota-plan=""
                 className={planValueClassForTier(
                   resolveClaudeCardTier((quota as ClaudeQuotaState).planType),
                   quotaClasses

@@ -25,7 +25,12 @@ import { collectQuotaRowInstants, pickUrgentRowId, resetCreditRowId } from '../.
 import { planValueClassForTier, resolveCodexCardTier } from '../../cardTier';
 import type { QuotaBodyProps } from '../../types';
 
-export function CodexQuotaPlan({ quota, classes, layout, planItems }: QuotaBodyProps<CodexQuotaState>) {
+export function CodexQuotaPlan({
+  quota,
+  classes,
+  layout,
+  planItems,
+}: QuotaBodyProps<CodexQuotaState>) {
   const { t, i18n } = useTranslation();
   const now = useNow();
   const locale = i18n.resolvedLanguage;
@@ -115,7 +120,13 @@ export function CodexQuotaPlan({ quota, classes, layout, planItems }: QuotaBodyP
   );
 }
 
-export function CodexQuotaBody({ quota, classes, layout, planItems, afterPlan }: QuotaBodyProps<CodexQuotaState>) {
+export function CodexQuotaBody({
+  quota,
+  classes,
+  layout,
+  planItems,
+  afterPlan,
+}: QuotaBodyProps<CodexQuotaState>) {
   const { t, i18n } = useTranslation();
   const now = useNow();
   const locale = i18n.resolvedLanguage;
@@ -131,7 +142,9 @@ export function CodexQuotaBody({ quota, classes, layout, planItems, afterPlan }:
 
   return (
     <>
-      {layout !== 'list' && <CodexQuotaPlan quota={quota} classes={classes} planItems={planItems} />}
+      {layout !== 'list' && (
+        <CodexQuotaPlan quota={quota} classes={classes} planItems={planItems} />
+      )}
       {afterPlan}
       {rateLimitResetCredits.length > 0 || showListResetCount ? (
         <div className={classes.codexResetCredits}>
