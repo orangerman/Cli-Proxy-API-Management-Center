@@ -6,6 +6,9 @@ import { useAuthStore } from '@/stores';
 import { apiClient } from '@/services/api/client';
 import { usageSummaryApi, type UsageSummary } from '@/services/api/usageSummary';
 import { callerDevice } from '../utils';
+import { UsageTrend, UsageBreakdown } from './UsageBreakdown';
+import { UsageTPS } from './UsageTPS';
+import { summarize } from '../report';
 import { TodayStatus } from './TodayStatus';
 import {
   localDateValue,
@@ -22,7 +25,21 @@ export function ModelUsage({ refreshSignal = 0 }: { refreshSignal?: number }) {
   const apiBase = useAuthStore((state) => state.apiBase);
   const managementKey = useAuthStore((state) => state.managementKey);
   const [period, setPeriod] = useState<UsagePeriod>('today');
-  const [dates, setDates] = useState(() => presetUsageDates('today'));
+  const [customDates, setDates] = useState(() => presetUsageDates('today'));
+  const [calendar, setCalendar] = useState(() => localDateValue(new Date()));
+  const dates = period === 'custom' ? customDates : presetUsageDates(period);
+  const { start, end } = dates;
+  useEffect(() => {
+    const update = () => setCalendar(localDateValue(new Date()));
+    const timer = window.setInterval(update, 30000);
+    window.addEventListener('focus', update);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', update);
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, []);
   const [clientIP, setClientIP] = useState('');
   const [result, setResult] = useState<{
     revision: number;
@@ -34,7 +51,7 @@ export function ModelUsage({ refreshSignal = 0 }: { refreshSignal?: number }) {
   const [error, setError] = useState(false);
   const [refreshVersion, setRefreshVersion] = useState(0);
   const requestRef = useRef(0);
-  const range = useMemo(() => usageDateRange(dates.start, dates.end), [dates]);
+  const range = useMemo(() => usageDateRange(start, end), [start, end]);
   const rangeKey = range ? `${range.from}/${range.to}` : '';
   const revision = apiClient.getConnectionRevision();
   const data =
@@ -52,10 +69,13 @@ export function ModelUsage({ refreshSignal = 0 }: { refreshSignal?: number }) {
     { value: '', label: t('dashboard_usage.all_ips') },
     ...Array.from(new Set([...availableIPs, ...(clientIP ? [clientIP] : [])])).map((ip) => {
       const device = callerDevice(ip);
+      const names = data?.devices
+        .filter((row) => row.ip === ip && row.device && row.device !== ip)
+        .map((row) => row.device);
       return {
         value: ip,
         label: t('dashboard_usage.caller_label', {
-          name: device === 'macbook' ? 'macbook' : t(`dashboard_usage.caller_${device}`),
+          name: names?.join(' · ') || t(`dashboard_usage.caller_${device}`),
           ip,
         }),
       };
@@ -67,6 +87,7 @@ export function ModelUsage({ refreshSignal = 0 }: { refreshSignal?: number }) {
     const controller = new AbortController();
     const request = ++requestRef.current;
     if (!connected || !range) {
+      setError(false);
       setLoading(false);
       return;
     }
@@ -98,34 +119,20 @@ export function ModelUsage({ refreshSignal = 0 }: { refreshSignal?: number }) {
     };
   }, [connected, apiBase, managementKey, range, rangeKey, clientIP, refreshVersion, refreshSignal]);
 
-  const totals = useMemo(
-    () =>
-      (data?.models ?? []).reduce(
-        (sum, row) => ({
-          requests: sum.requests + row.requests,
-          tokens: sum.tokens + row.totalTokens,
-          cost: sum.cost + row.estimatedCostUsd,
-          unpriced: sum.unpriced + row.unpricedRequests,
-        }),
-        { requests: 0, tokens: 0, cost: 0, unpriced: 0 }
-      ),
-    [data]
-  );
+  const totals = useMemo(() => summarize(data?.models ?? []), [data]);
+  const percent = (n: number, d: number) => (d ? ((n / d) * 100).toFixed(1) + '%' : '—');
   const count = (value: number) => value.toLocaleString(i18n.resolvedLanguage);
-  const money = (value: number) =>
-    new Intl.NumberFormat(i18n.resolvedLanguage, {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 4,
-    }).format(value);
+  const currency = new Intl.NumberFormat(i18n.resolvedLanguage, {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+  });
+  const money = (value: number) => currency.format(value);
   const dash = '—';
 
   return (
     <section className={styles.section} aria-labelledby="model-usage-title" aria-busy={loading}>
-      {period === 'today' && (
-        <TodayStatus data={data} connected={connected} loading={loading} error={error} />
-      )}
       <header className={styles.header}>
         <h1 id="model-usage-title">{t('dashboard_usage.title')}</h1>
         <button
@@ -147,41 +154,43 @@ export function ModelUsage({ refreshSignal = 0 }: { refreshSignal?: number }) {
               aria-pressed={period === value}
               onClick={() => {
                 setPeriod(value);
-                if (value !== 'custom') setDates(presetUsageDates(value));
+                if (value === 'custom') setDates(dates);
               }}
             >
               {t(`dashboard_usage.period_${value}`)}
             </button>
           ))}
         </div>
-        <div className={styles.dates}>
-          <label>
-            {t('dashboard_usage.from')}
-            <input
-              type="date"
-              value={dates.start}
-              max={dates.end}
-              onChange={(event) => {
-                setPeriod('custom');
-                setDates((prev) => ({ ...prev, start: event.target.value }));
-              }}
-            />
-          </label>
-          <span aria-hidden="true">—</span>
-          <label>
-            {t('dashboard_usage.to')}
-            <input
-              type="date"
-              value={dates.end}
-              min={dates.start}
-              max={localDateValue(new Date())}
-              onChange={(event) => {
-                setPeriod('custom');
-                setDates((prev) => ({ ...prev, end: event.target.value }));
-              }}
-            />
-          </label>
-        </div>
+        {period === 'custom' && (
+          <div className={styles.dates}>
+            <label>
+              {t('dashboard_usage.from')}
+              <input
+                type="date"
+                value={dates.start}
+                max={dates.end}
+                onChange={(event) => {
+                  setPeriod('custom');
+                  setDates({ ...dates, start: event.target.value });
+                }}
+              />
+            </label>
+            <span aria-hidden="true">—</span>
+            <label>
+              {t('dashboard_usage.to')}
+              <input
+                type="date"
+                value={dates.end}
+                min={dates.start}
+                max={calendar}
+                onChange={(event) => {
+                  setPeriod('custom');
+                  setDates({ ...dates, end: event.target.value });
+                }}
+              />
+            </label>
+          </div>
+        )}
         <div className={styles.ipFilter}>
           <span>{t('dashboard_usage.client_ip')}</span>
           <Select
@@ -205,65 +214,88 @@ export function ModelUsage({ refreshSignal = 0 }: { refreshSignal?: number }) {
       {data && !data.recordingEnabled && (
         <p className={styles.notice}>{t('dashboard_usage.recording_disabled')}</p>
       )}
+      {Boolean(data?.skipped) && (
+        <p className={styles.notice} role="alert">
+          {t('dashboard_report.skipped', { count: data?.skipped })}
+        </p>
+      )}
+      {period === 'today' && (
+        <TodayStatus data={data} connected={connected} loading={loading} error={error} />
+      )}
       <div className={styles.totals}>
         <div>
           <span>{t('dashboard_usage.requests')}</span>
           <strong>{data ? count(totals.requests) : dash}</strong>
+          <span>
+            {period === 'today' ? (
+              <>
+                {t('dashboard_report.models')} {data ? count(data.models.length) : dash}
+              </>
+            ) : (
+              <>
+                {t('dashboard.success_rate')}{' '}
+                {percent(totals.requests - totals.failed, totals.requests)}
+              </>
+            )}
+          </span>
         </div>
         <div>
           <span>{t('dashboard_usage.total_tokens')}</span>
           <strong>{data ? count(totals.tokens) : dash}</strong>
+          <span>
+            {dates.start} {dates.start !== dates.end && ' – ' + dates.end}
+          </span>
+        </div>
+        <div>
+          <span>{t('dashboard_report.hit')}</span>
+          <strong>{percent(totals.cached, totals.input)}</strong>
+          <span>
+            {t('dashboard_report.saved')} {totals.priced ? money(totals.savings) : dash}
+          </span>
         </div>
         <div>
           <span>{t('dashboard_usage.cost')}</span>
-          <strong>{data && totals.requests > totals.unpriced ? money(totals.cost) : dash}</strong>
+          <strong>{totals.priced ? money(totals.cost) : dash}</strong>
+          <span>
+            {t('dashboard_report.coverage')} {percent(totals.priced, totals.billable)}
+          </span>
+          {totals.unpriced > 0 && (
+            <small>{t('dashboard_usage.unpriced', { count: count(totals.unpriced) })}</small>
+          )}
         </div>
       </div>
-      <div className={styles.tableWrap}>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">{t('dashboard_usage.model')}</th>
-              <th scope="col">{t('dashboard_usage.requests')}</th>
-              <th scope="col">{t('dashboard_usage.input')}</th>
-              <th scope="col">{t('dashboard_usage.output')}</th>
-              <th scope="col">{t('dashboard_usage.cache_read')}</th>
-              <th scope="col">{t('dashboard_usage.cache_write')}</th>
-              <th scope="col">{t('dashboard_usage.total_tokens')}</th>
-              <th scope="col">{t('dashboard_usage.cost')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(data?.models ?? []).map((row) => (
-              <tr key={row.model}>
-                <th scope="row" title={row.model}>
-                  {row.model}
-                </th>
-                <td>{count(row.requests)}</td>
-                <td>{count(row.inputTokens)}</td>
-                <td
-                  title={t('dashboard_usage.reasoning_detail', {
-                    count: count(row.reasoningTokens),
-                  })}
-                >
-                  {count(row.outputTokens)}
-                </td>
-                <td>{count(row.cacheReadTokens)}</td>
-                <td>{count(row.cacheWriteTokens)}</td>
-                <td>{count(row.totalTokens)}</td>
-                <td>{row.requests > row.unpricedRequests ? money(row.estimatedCostUsd) : dash}</td>
-              </tr>
-            ))}
-            {!data?.models.length && (
-              <tr>
-                <td colSpan={8} className={styles.empty}>
-                  {loading ? t('common.loading') : error ? dash : t('dashboard_usage.empty')}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+      {totals.failed > 0 && (
+        <div className={styles.failures}>
+          <strong>
+            {t('dashboard_report.failed')} {count(totals.failed)}
+          </strong>
+          {[...totals.failures].map(([reason, n]) => (
+            <span key={reason}>
+              {t('dashboard_report.' + reason)} {count(n)}
+            </span>
+          ))}
+        </div>
+      )}
+      <div className={styles.charts}>
+        <UsageTrend data={data} count={count} money={money} />
+        <UsageTPS refreshSignal={refreshSignal + refreshVersion} />
       </div>
+      <UsageBreakdown
+        data={data}
+        count={count}
+        money={money}
+        rangeName={start + '_' + end}
+        loading={loading}
+        error={error}
+      />
+      {data && (
+        <div className={styles.note}>
+          <span>
+            {t('dashboard_report.pricing')} {data.pricingDate}
+          </span>
+          <span>{t('dashboard_report.scope')}</span>
+        </div>
+      )}
     </section>
   );
 }

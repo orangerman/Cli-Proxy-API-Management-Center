@@ -2681,5 +2681,31 @@
     "unavailable": "Phiên bản máy chủ CPA này không hỗ trợ TPS",
     "failed": "Không thể tải dữ liệu TPS",
     "definition": "Số token đầu ra mỗi giây, đo từ token đầu tiên được nhận diện đến khi yêu cầu truyền phát thành công kết thúc."
+  },
+  "dashboard_report": {
+    "models": "Mô hình",
+    "devices": "Thiết bị",
+    "days": "Theo ngày",
+    "trend": "Xu hướng theo ngày",
+    "distribution": "6 mô hình nhiều token nhất",
+    "speed": "TPS trung bình",
+    "ttft": "Token đầu tiên",
+    "export": "Xuất CSV",
+    "hit": "Tỷ lệ trúng bộ nhớ đệm",
+    "saved": "Tiết kiệm khi đọc",
+    "coverage": "Tỷ lệ có giá",
+    "partial": "Chỉ phần có giá",
+    "failed": "Thất bại",
+    "auth": "Xác thực",
+    "limit": "Giới hạn",
+    "timeout": "Hết thời gian",
+    "request": "Lỗi yêu cầu",
+    "upstream": "Lỗi máy chủ",
+    "other": "Khác",
+    "unknown": "Chưa rõ nguyên nhân",
+    "skipped": "Bỏ qua {{count}} bản ghi bị hỏng. Tổng có thể thiếu.",
+    "pricing": "Bảng giá cập nhật",
+    "scope": "Tỷ lệ tính theo yêu cầu có token. Tốc độ trực tiếp và 7 ngày bao gồm mọi thiết bị.",
+    "exhaustion": "Theo tốc độ kỳ này, dự kiến hết lúc {{time}}"
   }
 }

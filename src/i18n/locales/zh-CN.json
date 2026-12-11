@@ -2672,5 +2672,31 @@
     "unavailable": "当前 CPA 后端版本不支持 TPS",
     "failed": "暂时无法读取 TPS 数据",
     "definition": "每秒输出 token 数，根据成功流式请求从首个有效 token 到生成结束的耗时计算。"
+  },
+  "dashboard_report": {
+    "models": "模型",
+    "devices": "设备",
+    "days": "每日",
+    "trend": "每日趋势",
+    "distribution": "模型分布 · 前 6 名",
+    "speed": "平均 TPS",
+    "ttft": "首 Token 延迟",
+    "export": "导出 CSV",
+    "hit": "缓存命中率",
+    "saved": "缓存读取节省",
+    "coverage": "计价覆盖率",
+    "partial": "仅含已计价部分",
+    "failed": "失败",
+    "auth": "凭据或权限",
+    "limit": "限流",
+    "timeout": "超时",
+    "request": "请求错误",
+    "upstream": "上游错误",
+    "other": "其他",
+    "unknown": "历史原因未知",
+    "skipped": "已跳过 {{count}} 条损坏记录，统计可能不完整。",
+    "pricing": "价格表更新于",
+    "scope": "按有 Token 的请求计算计价覆盖率。实时和近 7 天速度涵盖所有设备。",
+    "exhaustion": "按本周期速率预计 {{time}} 耗尽"
   }
 }

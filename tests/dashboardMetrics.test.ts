@@ -24,9 +24,9 @@ describe('caller device names', () => {
     }
   });
 
-  test('names only the configured MacBook address', () => {
-    expect(callerDevice('192.168.31.26')).toBe('macbook');
-    expect(callerDevice('::ffff:192.168.31.26')).toBe('macbook');
+  test('keeps non-local names in the server device map', () => {
+    expect(callerDevice('192.168.31.26')).toBe('unknown');
+    expect(callerDevice('::ffff:192.168.31.26')).toBe('unknown');
     for (const ip of ['192.168.31.27', '10.0.0.1', '2001:db8::1', '127.0.0.999', '7f00:1', '']) {
       expect(callerDevice(ip)).toBe('unknown');
     }

@@ -28,7 +28,10 @@ export function normalizeLiveTPS(data: unknown) {
   if (!isRecord(data) || typeof data.recording_enabled !== 'boolean') {
     throw new Error('Invalid live TPS response');
   }
-  return { point: normalizePoint(data.live), recordingEnabled: data.recording_enabled };
+  const models = isRecord(data.models)
+    ? Object.entries(data.models).map(([model, point]) => ({ model, ...normalizePoint(point) }))
+    : [];
+  return { point: normalizePoint(data.live), recordingEnabled: data.recording_enabled, models };
 }
 
 export function normalizeDailyTPS(data: unknown): TPSDay[] {

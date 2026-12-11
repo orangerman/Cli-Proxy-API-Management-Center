@@ -19,6 +19,7 @@ import {
 import { resolveTimeZoneLabel } from '@/utils/time/timezone';
 import { formatDateTimeValue } from '@/utils/format';
 import { useNow } from '@/hooks/useNow';
+import { estimateExhaustion } from '../../estimateExhaustion';
 import { QuotaMeter } from '../../components/QuotaMeter';
 import { QuotaResetLabel } from '../../components/QuotaResetLabel';
 import { collectQuotaRowInstants, pickUrgentRowId, resetCreditRowId } from '../../resetSchedule';
@@ -223,6 +224,8 @@ export function CodexQuotaBody({
             : window.label;
           const resetDisplay = buildResetDisplay(window.resetLabel, window.resetAtMs, now, locale);
 
+          const estimate =
+            quota.status === 'success' ? estimateExhaustion(window, quota.observedAt, now) : null;
           const soon = window.id === soonestRowId;
 
           return (
@@ -241,6 +244,18 @@ export function CodexQuotaBody({
                 </div>
               </div>
               <QuotaMeter percent={remaining} classes={classes} index={index} />
+              {estimate && (
+                <span className={classes.quotaAmount}>
+                  {t('dashboard_report.exhaustion', {
+                    time: new Date(estimate).toLocaleString(i18n.resolvedLanguage, {
+                      month: 'short',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    }),
+                  })}
+                </span>
+              )}
               {layout === 'list' && resetDisplay && (
                 <div className={classes.quotaMeta}>
                   <QuotaResetLabel display={resetDisplay} classes={classes} soon={soon} />

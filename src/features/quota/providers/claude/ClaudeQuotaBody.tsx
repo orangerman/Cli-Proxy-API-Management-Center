@@ -8,6 +8,7 @@ import type { ClaudeQuotaState } from '@/types';
 import { buildResetDisplay, formatQuotaResetTime, resolveResetMs } from '@/utils/quota';
 import { useNow } from '@/hooks/useNow';
 import { planValueClassForTier, resolveClaudeCardTier } from '../../cardTier';
+import { estimateExhaustion } from '../../estimateExhaustion';
 import { QuotaMeter } from '../../components/QuotaMeter';
 import { QuotaResetLabel } from '../../components/QuotaResetLabel';
 import { collectQuotaRowInstants, pickUrgentRowId } from '../../resetSchedule';
@@ -177,6 +178,8 @@ export function ClaudeQuotaBody({
             i18n.resolvedLanguage
           );
 
+          const estimate =
+            quota.status === 'success' ? estimateExhaustion(window, quota.observedAt, now) : null;
           const soon = window.id === soonestRowId;
 
           return (
@@ -195,6 +198,18 @@ export function ClaudeQuotaBody({
                 </div>
               </div>
               <QuotaMeter percent={remaining} classes={classes} index={index} />
+              {estimate && (
+                <span className={classes.quotaAmount}>
+                  {t('dashboard_report.exhaustion', {
+                    time: new Date(estimate).toLocaleString(i18n.resolvedLanguage, {
+                      month: 'short',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    }),
+                  })}
+                </span>
+              )}
               {layout === 'list' && resetDisplay && (
                 <div className={classes.quotaMeta}>
                   <QuotaResetLabel display={resetDisplay} classes={classes} soon={soon} />

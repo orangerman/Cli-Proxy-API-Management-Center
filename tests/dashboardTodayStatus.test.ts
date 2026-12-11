@@ -78,12 +78,12 @@ describe('today stability strip', () => {
     }
   });
 
-  test('defaults to today and limits the strip to that preset without pricing hints', () => {
+  test('defaults to today and limits the strip to that preset with explicit pricing coverage', () => {
     const source = readFileSync('src/features/dashboard/components/ModelUsage.tsx', 'utf8');
     expect(source).toContain("useState<UsagePeriod>('today')");
     expect(source).toContain("presetUsageDates('today')");
     expect(source).toContain("period === 'today' &&");
-    expect(source).not.toContain('dashboard_usage.unpriced');
+    expect(source).toContain('dashboard_usage.unpriced');
     expect(source).not.toContain('dashboard_usage.unclassified');
   });
 });

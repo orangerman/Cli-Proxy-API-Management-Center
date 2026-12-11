@@ -5,11 +5,13 @@ describe('TPS API normalization', () => {
   test('keeps a missing live sample distinct from a measured rate', () => {
     expect(normalizeLiveTPS({ live: { tps: null, samples: 0 }, recording_enabled: false })).toEqual(
       {
+        models: [],
         point: { tps: null, samples: 0 },
         recordingEnabled: false,
       }
     );
     expect(normalizeLiveTPS({ live: { tps: 24.5, samples: 3 }, recording_enabled: true })).toEqual({
+      models: [],
       point: { tps: 24.5, samples: 3 },
       recordingEnabled: true,
     });

@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react';
 import { useAuthStore } from '@/stores';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { ModelUsage } from './components/ModelUsage';
-import { UsageTPS } from './components/UsageTPS';
 import styles from './DashboardPage.module.scss';
 
 export function DashboardPage() {
@@ -13,7 +12,6 @@ export function DashboardPage() {
 
   return (
     <div className={styles.page}>
-      <UsageTPS refreshSignal={refreshSignal} />
       <ModelUsage refreshSignal={refreshSignal} />
     </div>
   );

@@ -1,7 +1,6 @@
 /** Only known caller addresses receive a device name. */
-export function callerDevice(ip: string): 'local' | 'macbook' | 'unknown' {
+export function callerDevice(ip: string): 'local' | 'unknown' {
   const address = ip.toLowerCase().replace(/^::ffff:/, '');
-  if (address === '192.168.31.26') return 'macbook';
   if (
     address === '::1' ||
     address === '0:0:0:0:0:0:0:1' ||

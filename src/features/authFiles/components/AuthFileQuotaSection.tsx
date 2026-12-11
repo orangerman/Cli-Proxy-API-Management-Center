@@ -1,15 +1,8 @@
 import { QuotaErrorMessage } from '@/features/quota/components/QuotaErrorMessage';
-import { useCallback } from 'react';
 import { useQuotaActions } from '@/features/quota/hooks/useQuotaActions';
 import { useTranslation } from 'react-i18next';
-import {
-  captureQuotaCacheGeneration,
-  commitIfQuotaCacheCurrent,
-  useNotificationStore,
-  useQuotaStore,
-} from '@/stores';
+import { useQuotaStore } from '@/stores';
 import type { AuthFileItem, ClaudeQuotaState } from '@/types';
-import { getStatusFromError } from '@/utils/quota';
 import { getQuotaCacheKey } from '@/utils/quota/identity';
 import { isRuntimeOnlyAuthFile, type QuotaProviderType } from '@/features/authFiles/constants';
 import { Button } from '@/components/ui/Button';
@@ -26,10 +19,6 @@ const assertNever = (value: never): never => {
   throw new Error(`Unsupported quota type: ${value}`);
 };
 
-type QuotaMapUpdater = (
-  updater: (prev: Record<string, QuotaCardState>) => Record<string, QuotaCardState>
-) => void;
-
 export type AuthFileQuotaSectionProps = {
   file: AuthFileItem;
   quotaType: QuotaProviderType;
@@ -39,8 +28,7 @@ export type AuthFileQuotaSectionProps = {
 export function AuthFileQuotaSection(props: AuthFileQuotaSectionProps) {
   const { file, quotaType, disableControls } = props;
   const { t } = useTranslation();
-  const showNotification = useNotificationStore((state) => state.showNotification);
-  const { resetQuota, resettingQuotaName } = useQuotaActions(disableControls);
+  const { refreshQuota, resetQuota, resettingQuotaName } = useQuotaActions(disableControls);
   const adapter = QUOTA_ADAPTERS[quotaType];
   const cacheKey = getQuotaCacheKey(file);
   const resettingQuota = resettingQuotaName === cacheKey;
@@ -62,57 +50,9 @@ export function AuthFileQuotaSection(props: AuthFileQuotaSectionProps) {
   const retainedClaudeUsage =
     quotaType === 'claude' && hasClaudeUsageData(quota as ClaudeQuotaState | undefined);
 
-  const updateQuotaState = useQuotaStore(
-    (state) => state[adapter.storeSetter] as unknown as QuotaMapUpdater
-  );
-
-  const refreshQuotaForFile = useCallback(async () => {
-    if (disableControls) return;
-    if (isRuntimeOnlyAuthFile(file)) return;
-    if (file.disabled) return;
-    if (quota?.status === 'loading' || resettingQuota) return;
-
-    const cacheGeneration = captureQuotaCacheGeneration(file.name);
-
-    updateQuotaState((prev) => ({
-      ...prev,
-      [cacheKey]: adapter.buildLoadingState(),
-    }));
-
-    try {
-      const data = await adapter.fetchQuota(file, t);
-      commitIfQuotaCacheCurrent(cacheGeneration, () => {
-        updateQuotaState((prev) => ({
-          ...prev,
-          [cacheKey]: adapter.buildSuccessState(data),
-        }));
-        showNotification(t('auth_files.quota_refresh_success', { name: file.name }), 'success');
-      });
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : t('common.unknown_error');
-      const status = getStatusFromError(err);
-      commitIfQuotaCacheCurrent(cacheGeneration, () => {
-        updateQuotaState((prev) => ({
-          ...prev,
-          [cacheKey]: adapter.buildErrorState(message, status, err),
-        }));
-        showNotification(
-          t('auth_files.quota_refresh_failed', { name: file.name, message }),
-          'error'
-        );
-      });
-    }
-  }, [
-    adapter,
-    cacheKey,
-    disableControls,
-    file,
-    quota?.status,
-    resettingQuota,
-    showNotification,
-    t,
-    updateQuotaState,
-  ]);
+  const refreshQuotaForFile = () => {
+    if (!isRuntimeOnlyAuthFile(file)) return refreshQuota(file, adapter);
+  };
 
   const quotaStatus = quota?.status ?? 'idle';
   const canRefreshQuota = !disableControls && !file.disabled && !resettingQuota;

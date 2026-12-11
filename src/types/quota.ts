@@ -301,6 +301,7 @@ export interface CodexQuotaWindow {
 }
 
 export interface CodexQuotaState {
+  observedAt?: string;
   status: 'idle' | 'loading' | 'success' | 'error';
   windows: CodexQuotaWindow[];
   planType?: string | null;

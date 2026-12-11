@@ -2681,5 +2681,31 @@
     "unavailable": "Bu CPA arka uç sürümü TPS ölçümünü desteklemiyor",
     "failed": "TPS verileri yüklenemedi",
     "definition": "Başarılı akış isteklerinde algılanan ilk tokendan üretimin sonuna kadar ölçülen saniye başına çıktı tokenı."
+  },
+  "dashboard_report": {
+    "models": "Modeller",
+    "devices": "Cihazlar",
+    "days": "Günlük",
+    "trend": "Günlük eğilim",
+    "distribution": "Token sayısına göre ilk 6 model",
+    "speed": "Ort. TPS",
+    "ttft": "İlk token",
+    "export": "CSV dışa aktar",
+    "hit": "Önbellek isabeti",
+    "saved": "Okuma tasarrufu",
+    "coverage": "Fiyat kapsamı",
+    "partial": "Yalnızca fiyatı bilinenler",
+    "failed": "Başarısız",
+    "auth": "Yetkilendirme",
+    "limit": "Hız sınırı",
+    "timeout": "Zaman aşımı",
+    "request": "İstek hatası",
+    "upstream": "Sunucu hatası",
+    "other": "Diğer",
+    "unknown": "Nedeni bilinmiyor",
+    "skipped": "{{count}} bozuk kayıt atlandı. Toplam eksik olabilir.",
+    "pricing": "Fiyat güncellemesi",
+    "scope": "Kapsam token içeren istekleri sayar. Anlık ve 7 günlük hız tüm cihazları içerir.",
+    "exhaustion": "Bu hızla tahmini tükenme saati {{time}}"
   }
 }

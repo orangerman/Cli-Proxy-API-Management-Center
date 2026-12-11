@@ -48,7 +48,11 @@ export function UsageTPS({ refreshSignal }: { refreshSignal: number }) {
           {days ? (
             <ol className={styles.chart} aria-label={t('dashboard_tps.daily')}>
               {days.map((day) => (
-                <li key={day.date} className={styles.day}>
+                <li
+                  key={day.date}
+                  className={styles.day}
+                  title={t('dashboard_tps.samples', { value: day.samples })}
+                >
                   <span className={styles.value}>
                     {day.tps === null ? '—' : renderRate(day.tps)}
                   </span>
@@ -73,6 +77,17 @@ export function UsageTPS({ refreshSignal }: { refreshSignal: number }) {
           )}
         </div>
       </div>
+      {liveData?.recordingEnabled && liveData.models.length > 0 && (
+        <div className={styles.models}>
+          {liveData.models.map((row) => (
+            <div key={row.model}>
+              <span>{row.model}</span>
+              <strong>{row.tps === null ? '—' : renderRate(row.tps)} TPS</strong>
+              <span>{t('dashboard_tps.samples', { value: row.samples })}</span>
+            </div>
+          ))}
+        </div>
+      )}
       <p className={styles.definition}>{t('dashboard_tps.definition')}</p>
     </section>
   );

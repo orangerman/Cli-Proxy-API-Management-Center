@@ -2672,5 +2672,31 @@
     "unavailable": "目前的 CPA 後端版本不支援 TPS",
     "failed": "暫時無法讀取 TPS 資料",
     "definition": "每秒輸出 token 數，依成功串流請求從首個有效 token 到生成結束的耗時計算。"
+  },
+  "dashboard_report": {
+    "models": "模型",
+    "devices": "裝置",
+    "days": "每日",
+    "trend": "每日趨勢",
+    "distribution": "模型分布 · 前 6 名",
+    "speed": "平均 TPS",
+    "ttft": "首 Token 延遲",
+    "export": "匯出 CSV",
+    "hit": "快取命中率",
+    "saved": "快取讀取節省",
+    "coverage": "計價覆蓋率",
+    "partial": "僅含已計價部分",
+    "failed": "失敗",
+    "auth": "憑證或權限",
+    "limit": "限流",
+    "timeout": "逾時",
+    "request": "請求錯誤",
+    "upstream": "上游錯誤",
+    "other": "其他",
+    "unknown": "歷史原因未知",
+    "skipped": "已略過 {{count}} 筆損壞的紀錄，統計可能不完整。",
+    "pricing": "價格表更新於",
+    "scope": "計價覆蓋率採用有 Token 的請求。即時與近 7 天速度涵蓋所有裝置。",
+    "exhaustion": "按本週期速率預計 {{time}} 耗盡"
   }
 }

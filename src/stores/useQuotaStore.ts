@@ -219,9 +219,8 @@ export const captureQuotaCacheGeneration = (name?: string) => {
   return { cacheGeneration, fileGenerations, name };
 };
 
-export const commitIfQuotaCacheCurrent = (
+export const isQuotaCacheCurrent = (
   generation: ReturnType<typeof captureQuotaCacheGeneration>,
-  commit: () => void,
   name: string | undefined = generation.name
 ): boolean => {
   const current = useQuotaStore.getState();
@@ -234,6 +233,15 @@ export const commitIfQuotaCacheCurrent = (
   } else if (current.fileGenerations !== generation.fileGenerations) {
     return false;
   }
+  return true;
+};
+
+export const commitIfQuotaCacheCurrent = (
+  generation: ReturnType<typeof captureQuotaCacheGeneration>,
+  commit: () => void,
+  name: string | undefined = generation.name
+): boolean => {
+  if (!isQuotaCacheCurrent(generation, name)) return false;
   commit();
   return true;
 };

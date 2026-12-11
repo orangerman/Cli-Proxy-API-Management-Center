@@ -2681,5 +2681,31 @@
     "unavailable": "This CPA backend version does not support TPS",
     "failed": "Could not load TPS data",
     "definition": "Output tokens per second, measured from the first recognized token to the end of successful streaming requests."
+  },
+  "dashboard_report": {
+    "models": "Models",
+    "devices": "Devices",
+    "days": "Daily",
+    "trend": "Daily trend",
+    "distribution": "Top 6 models by tokens",
+    "speed": "Avg TPS",
+    "ttft": "First token",
+    "export": "Export CSV",
+    "hit": "Cache hit rate",
+    "saved": "Read savings",
+    "coverage": "Pricing coverage",
+    "partial": "Priced portion only",
+    "failed": "Failed",
+    "auth": "Authorization",
+    "limit": "Rate limit",
+    "timeout": "Timeout",
+    "request": "Request error",
+    "upstream": "Upstream error",
+    "other": "Other",
+    "unknown": "Unknown history",
+    "skipped": "Skipped {{count}} damaged records. Totals may be incomplete.",
+    "pricing": "Price list updated",
+    "scope": "Coverage counts requests with tokens. Live and 7-day speeds include all devices.",
+    "exhaustion": "At this window’s pace, exhausted by {{time}}"
   }
 }
