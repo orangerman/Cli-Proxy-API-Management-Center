@@ -2680,7 +2680,7 @@
     "recording_disabled": "Đã tắt ghi nhận mức sử dụng",
     "unavailable": "Phiên bản máy chủ CPA này không hỗ trợ TPS",
     "failed": "Không thể tải dữ liệu TPS",
-    "definition": "Số token đầu ra mỗi giây, đo từ token đầu tiên được nhận diện đến khi yêu cầu truyền phát thành công kết thúc."
+    "definition": "Số token đầu ra mỗi giây từ token đầu tiên đến khi kết thúc. Chỉ tính các phản hồi truyền phát thành công không có lệnh gọi công cụ."
   },
   "dashboard_report": {
     "models": "Mô hình",

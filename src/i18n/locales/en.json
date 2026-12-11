@@ -2680,7 +2680,7 @@
     "recording_disabled": "Usage recording is disabled",
     "unavailable": "This CPA backend version does not support TPS",
     "failed": "Could not load TPS data",
-    "definition": "Output tokens per second, measured from the first recognized token to the end of successful streaming requests."
+    "definition": "Output tokens per second, measured from the first token to completion for successful streams. Excludes responses with tool calls."
   },
   "dashboard_report": {
     "models": "Models",

@@ -2680,7 +2680,7 @@
     "recording_disabled": "Kullanım kaydı kapalı",
     "unavailable": "Bu CPA arka uç sürümü TPS ölçümünü desteklemiyor",
     "failed": "TPS verileri yüklenemedi",
-    "definition": "Başarılı akış isteklerinde algılanan ilk tokendan üretimin sonuna kadar ölçülen saniye başına çıktı tokenı."
+    "definition": "İlk tokendan üretimin sonuna kadar saniyede üretilen token sayısı. Yalnızca araç çağrısı içermeyen başarılı akış yanıtları hesaba katılır."
   },
   "dashboard_report": {
     "models": "Modeller",

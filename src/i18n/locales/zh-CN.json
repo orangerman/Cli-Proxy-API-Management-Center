@@ -2671,7 +2671,7 @@
     "recording_disabled": "用量记录已关闭",
     "unavailable": "当前 CPA 后端版本不支持 TPS",
     "failed": "暂时无法读取 TPS 数据",
-    "definition": "每秒输出 token 数，根据成功流式请求从首个有效 token 到生成结束的耗时计算。"
+    "definition": "从首个有效 Token 到生成结束的平均输出速度。仅统计成功且未调用工具的流式响应。"
   },
   "dashboard_report": {
     "models": "模型",

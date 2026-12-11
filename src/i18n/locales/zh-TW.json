@@ -2671,7 +2671,7 @@
     "recording_disabled": "用量記錄已關閉",
     "unavailable": "目前的 CPA 後端版本不支援 TPS",
     "failed": "暫時無法讀取 TPS 資料",
-    "definition": "每秒輸出 token 數，依成功串流請求從首個有效 token 到生成結束的耗時計算。"
+    "definition": "從第一個有效 Token 到生成結束的平均輸出速度。僅統計成功且未呼叫工具的串流回應。"
   },
   "dashboard_report": {
     "models": "模型",
