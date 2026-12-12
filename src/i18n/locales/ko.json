@@ -75,6 +75,7 @@
     "subtitle": "관리 센터"
   },
   "login": {
+    "intro": "관리 키로 CLI Proxy API에 연결하세요.",
     "connection_current": "현재 URL",
     "connection_edit": "변경",
     "connection_done": "완료",
@@ -82,7 +83,7 @@
     "custom_connection_label": "사용자 지정 연결 URL",
     "custom_connection_placeholder": "예: https://example.com:8317",
     "custom_connection_hint": "기본적으로 현재 URL이 사용됩니다. 필요한 경우 여기서 재정의하세요.",
-    "remember_password_label": "비밀번호 저장",
+    "remember_password_label": "키 기억하기",
     "management_key_label": "관리 키",
     "management_key_placeholder": "관리 키를 입력하세요",
     "show_key": "키 표시",
@@ -103,6 +104,8 @@
     "error_ssl": "SSL/TLS 인증서 확인에 실패했습니다"
   },
   "header": {
+    "search": "페이지 검색",
+    "no_results": "일치하는 페이지가 없습니다",
     "refresh_all": "모두 새로 고침",
     "logout": "로그아웃"
   },
@@ -2072,9 +2075,9 @@
   },
   "theme": {
     "switch": "테마",
-    "light": "양모 종이",
-    "white": "순백",
-    "dark": "다크",
+    "light": "밝은 회색",
+    "white": "GitHub Light",
+    "dark": "GitHub Dark",
     "auto": "시스템 설정 따름"
   },
   "sidebar": {

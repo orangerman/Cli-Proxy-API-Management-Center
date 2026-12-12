@@ -75,6 +75,7 @@
     "subtitle": "管理中心"
   },
   "login": {
+    "intro": "使用管理金鑰連線至 CLI Proxy API",
     "connection_current": "目前位址",
     "connection_edit": "變更",
     "connection_done": "完成",
@@ -82,7 +83,7 @@
     "custom_connection_label": "自訂連線位址",
     "custom_connection_placeholder": "例如：https://example.com:8317",
     "custom_connection_hint": "預設使用目前存取位址，若需要可手動輸入其他位址。",
-    "remember_password_label": "記住密碼",
+    "remember_password_label": "記住金鑰",
     "management_key_label": "管理金鑰",
     "management_key_placeholder": "請輸入管理金鑰",
     "show_key": "顯示金鑰",
@@ -103,6 +104,8 @@
     "error_ssl": "SSL/TLS 憑證驗證失敗"
   },
   "header": {
+    "search": "搜尋頁面",
+    "no_results": "沒有符合的頁面",
     "refresh_all": "全部重新整理",
     "logout": "登出"
   },
@@ -2065,9 +2068,9 @@
   },
   "theme": {
     "switch": "主題",
-    "light": "羊毛紙",
-    "white": "純白",
-    "dark": "深色",
+    "light": "淺灰",
+    "white": "GitHub Light",
+    "dark": "GitHub Dark",
     "auto": "跟隨系統"
   },
   "sidebar": {

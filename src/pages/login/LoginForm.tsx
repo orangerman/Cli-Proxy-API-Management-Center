@@ -1,7 +1,15 @@
 import { useId, useRef, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SelectionCheckbox } from '@/components/ui/SelectionCheckbox';
-import { IconAlertTriangle, IconCheck, IconEye, IconEyeOff } from '@/components/ui/icons';
+import {
+  IconAlertTriangle,
+  IconCheck,
+  IconEye,
+  IconEyeOff,
+  IconKey,
+  IconSidebarSystem,
+  IconPencil,
+} from '@/components/ui/icons';
 import styles from './LoginForm.module.scss';
 
 export interface LoginFormProps {
@@ -56,7 +64,7 @@ export function LoginForm({
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <div className={styles.field} data-stagger>
+      <div className={styles.field}>
         <div className={styles.labelRow}>
           <label className={styles.label} htmlFor={editingBase ? baseId : undefined}>
             {editingBase ? t('login.custom_connection_label') : t('login.connection_current')}
@@ -73,39 +81,44 @@ export function LoginForm({
               if (!next) keyInputRef.current?.focus();
             }}
           >
+            {editingBase ? <IconCheck size={14} /> : <IconPencil size={14} />}
             {editingBase ? t('login.connection_done') : t('login.connection_edit')}
           </button>
         </div>
-        {editingBase ? (
-          <input
-            id={baseId}
-            className={`${styles.input} ${styles.mono}`}
-            type="url"
-            inputMode="url"
-            autoFocus
-            autoComplete="url"
-            spellCheck={false}
-            placeholder={t('login.custom_connection_placeholder')}
-            readOnly={locked}
-            value={apiBase}
-            onChange={(event) => onApiBaseChange(event.target.value)}
-          />
-        ) : (
-          <div
-            id={baseId}
-            className={`${styles.readout} ${styles.mono}`}
-            title={apiBase || detectedBase}
-          >
-            <span className={styles.readoutText}>{apiBase || detectedBase}</span>
-          </div>
-        )}
+        <div className={styles.inputWrap}>
+          <IconSidebarSystem size={18} />
+          {editingBase ? (
+            <input
+              id={baseId}
+              className={`${styles.input} ${styles.mono}`}
+              type="url"
+              inputMode="url"
+              autoFocus
+              autoComplete="url"
+              spellCheck={false}
+              placeholder={t('login.custom_connection_placeholder')}
+              readOnly={locked}
+              value={apiBase}
+              onChange={(event) => onApiBaseChange(event.target.value)}
+            />
+          ) : (
+            <div
+              id={baseId}
+              className={`${styles.readout} ${styles.mono}`}
+              title={apiBase || detectedBase}
+            >
+              <span className={styles.readoutText}>{apiBase || detectedBase}</span>
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className={styles.field} data-stagger>
+      <div className={styles.field}>
         <label className={styles.label} htmlFor={keyId}>
           {t('login.management_key_label')}
         </label>
         <div className={styles.inputWrap}>
+          <IconKey size={18} />
           <input
             ref={keyInputRef}
             id={keyId}
@@ -125,6 +138,7 @@ export function LoginForm({
           <button
             type="button"
             className={styles.iconButton}
+            disabled={locked}
             onClick={() => onShowKeyChange(!showKey)}
             aria-label={toggleKeyLabel}
             aria-pressed={showKey}
@@ -135,8 +149,9 @@ export function LoginForm({
         </div>
       </div>
 
-      <div className={styles.options} data-stagger>
+      <div className={styles.options}>
         <SelectionCheckbox
+          disabled={locked}
           checked={rememberPassword}
           onChange={onRememberPasswordChange}
           label={t('login.remember_password_label')}
@@ -144,7 +159,7 @@ export function LoginForm({
         />
       </div>
 
-      <div className={styles.actions} data-stagger>
+      <div className={styles.actions}>
         <button
           type="submit"
           className={styles.submit}
@@ -161,6 +176,21 @@ export function LoginForm({
             <span key="idle" className={styles.submitContent}>
               {loading && <span className="loading-spinner" aria-hidden="true" />}
               <span>{loading ? t('login.submitting') : t('login.submit_button')}</span>
+              {!loading && (
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 12h16m-6-6 6 6-6 6" />
+                </svg>
+              )}
             </span>
           )}
         </button>

@@ -16,18 +16,20 @@ export type ConfigTabsProps = {
   errorCounts: Partial<Record<ConfigTabId, number>>;
   /** 有待保存修改的 tabs（uiState.resolveDirtyTabs 的产物），显示琥珀脏点。 */
   dirtyTabs: ReadonlySet<ConfigTabId>;
+  vertical?: boolean;
   disabled?: boolean;
   onChange: (id: ConfigTabId) => void;
 };
 
 /**
- * 分区 tabs：安静的下划线式（与提供商 tabs 同语汇），图标 + 标签 + 错误徽章 + 脏点。
+ * 分区导航：图标 + 标签 + 错误徽章 + 脏点。
  * 「常用」是首 tab；tab 切换是高频操作，零动画。
  */
 export function ConfigTabs({
   active,
   errorCounts,
   dirtyTabs,
+  vertical = false,
   disabled = false,
   onChange,
 }: ConfigTabsProps) {
@@ -39,21 +41,23 @@ export function ConfigTabs({
   useEffect(() => {
     const scroller = listRef.current;
     const button = buttonRefs.current[active];
-    if (!scroller || !button) return;
+    if (vertical || !scroller || !button) return;
     if (scroller.scrollWidth <= scroller.clientWidth) return;
     button.scrollIntoView({
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
       block: 'nearest',
       inline: 'center',
     });
-  }, [active]);
+  }, [active, vertical]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     const count = CONFIG_TAB_IDS.length;
     const currentIndex = CONFIG_TAB_IDS.indexOf(active);
     let nextIndex = -1;
-    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % count;
-    else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + count) % count;
+    if (event.key === 'ArrowRight' || (vertical && event.key === 'ArrowDown'))
+      nextIndex = (currentIndex + 1) % count;
+    else if (event.key === 'ArrowLeft' || (vertical && event.key === 'ArrowUp'))
+      nextIndex = (currentIndex - 1 + count) % count;
     else if (event.key === 'Home') nextIndex = 0;
     else if (event.key === 'End') nextIndex = count - 1;
     if (nextIndex < 0) return;
@@ -67,6 +71,7 @@ export function ConfigTabs({
     <div
       className={styles.tabs}
       role="tablist"
+      aria-orientation={vertical ? 'vertical' : 'horizontal'}
       aria-label={t('config_management.title')}
       ref={listRef}
     >

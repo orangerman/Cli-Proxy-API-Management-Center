@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import styles from './OAuthHeader.module.scss';
+import styles from '@/components/layout/PageHeader.module.scss';
 
 export interface OAuthHeaderProps {
   providerCount: number;
@@ -7,15 +7,11 @@ export interface OAuthHeaderProps {
   addedCount: number;
 }
 
-/**
- * 标题领衔 + ▍mono 遥测 meta 行（与凭证库/额度页同语汇，无 eyebrow、无页头按钮）。
- * meta 语义：等待授权数是「进行中」（墨色 + 呼吸点），本次新增是「活数据」（绿）。
- */
 export function OAuthHeader({ providerCount, waitingCount, addedCount }: OAuthHeaderProps) {
   const { t } = useTranslation();
 
   return (
-    <header className={styles.header}>
+    <header className={styles.copy}>
       <h1 className={styles.title} data-reveal>
         {t('nav.oauth', { defaultValue: 'OAuth' })}
       </h1>

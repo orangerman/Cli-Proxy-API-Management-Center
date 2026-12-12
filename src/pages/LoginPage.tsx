@@ -1,17 +1,16 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Select } from '@/components/ui/Select';
-import { useAuthStore, useLanguageStore, useNotificationStore } from '@/stores';
+import { Preferences } from '@/components/layout/Preferences';
+import { IconBookOpen, IconGithub } from '@/components/ui/icons';
+import { useAuthStore, useNotificationStore } from '@/stores';
 import {
   getLoginTransitionTimings,
   useLoginTransitionStore,
 } from '@/stores/useLoginTransitionStore';
 import { prefersReducedMotion } from '@/hooks/motion';
 import { detectApiBaseFromLocation, normalizeApiBase } from '@/utils/connection';
-import { LANGUAGE_LABEL_KEYS, LANGUAGE_ORDER } from '@/utils/constants';
-import { isSupportedLanguage } from '@/utils/language';
-import { INLINE_LOGO_JPEG } from '@/assets/logoInline';
+import brandMark from '@/assets/mark.svg';
 import type { ApiError } from '@/types';
 import { LegacyBackendError } from '@/services/api/legacyBackendProbe';
 import { DotMatrixHero } from './login/DotMatrixHero';
@@ -20,12 +19,6 @@ import { resolveLoginRedirect } from '@/router/loginRedirect';
 import styles from './LoginPage.module.scss';
 
 export type LoginPhase = 'idle' | 'connecting' | 'success' | 'exiting';
-
-/** 左上角品牌名：产品全称，所有语言下保持英文，不走 i18n */
-export const LOGIN_BRAND_NAME = 'CLI Proxy API Management Center';
-
-/** 语言下拉层最小宽度：最长的语言名（繁體中文（台灣））单行显示 */
-const LANGUAGE_DROPDOWN_MIN_WIDTH = 180;
 
 /**
  * 将 API 错误转换为本地化的用户友好消息
@@ -98,8 +91,6 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const showNotification = useNotificationStore((state) => state.showNotification);
-  const language = useLanguageStore((state) => state.language);
-  const setLanguage = useLanguageStore((state) => state.setLanguage);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const login = useAuthStore((state) => state.login);
   const restoreSession = useAuthStore((state) => state.restoreSession);
@@ -150,24 +141,6 @@ export function LoginPage() {
     },
     [navigate, startReveal]
   );
-  const languageOptions = useMemo(
-    () =>
-      LANGUAGE_ORDER.map((lang) => ({
-        value: lang,
-        label: t(LANGUAGE_LABEL_KEYS[lang]),
-      })),
-    [t]
-  );
-  const handleLanguageChange = useCallback(
-    (selectedLanguage: string) => {
-      if (!isSupportedLanguage(selectedLanguage)) {
-        return;
-      }
-      setLanguage(selectedLanguage);
-    },
-    [setLanguage]
-  );
-
   useEffect(() => {
     const splashStartedAt = performance.now();
     const init = async () => {
@@ -246,70 +219,56 @@ export function LoginPage() {
 
   return (
     <div className={styles.container} data-phase={phase === 'exiting' ? 'exiting' : undefined}>
-      <div className={styles.brandPanel}>
-        <DotMatrixHero />
-      </div>
-
-      <div className={styles.formPanel}>
-        {/* 自动登录启动页自带大徽标与品牌名，此时不再渲染顶栏，避免重复 */}
-        {!showSplash && (
-          <header className={styles.topBar}>
-            <div className={styles.brandMark}>
-              <img src={INLINE_LOGO_JPEG} alt="" className={styles.brandLogo} />
-              <span className={styles.brandName} title={LOGIN_BRAND_NAME}>
-                {LOGIN_BRAND_NAME}
-              </span>
-            </div>
-            <Select
-              className={styles.languageSelect}
-              dropdownClassName={styles.languageDropdown}
-              dropdownMinWidth={LANGUAGE_DROPDOWN_MIN_WIDTH}
-              value={language}
-              options={languageOptions}
-              onChange={handleLanguageChange}
-              fullWidth={false}
-              size="sm"
-              ariaLabel={t('language.switch')}
-            />
-          </header>
-        )}
-
-        <main className={styles.main}>
-          {showSplash ? (
-            <div className={styles.splash} role="status" aria-live="polite">
-              <img src={INLINE_LOGO_JPEG} alt="" className={styles.splashLogo} />
-              <div className={styles.splashText}>
-                <h1 className={styles.splashTitle}>{t('splash.title')}</h1>
-                <p className={styles.splashSubtitle}>{t('splash.subtitle')}</p>
-              </div>
-              <div className={styles.splashLoader} aria-hidden="true">
-                <div className={styles.splashLoaderBar} />
-              </div>
-            </div>
-          ) : (
-            <div className={styles.column}>
-              <h1 className={styles.title}>{t('splash.subtitle')}</h1>
-              <LoginForm
-                apiBase={apiBase}
-                detectedBase={detectedBase}
-                editingBase={showCustomBase}
-                managementKey={managementKey}
-                showKey={showKey}
-                rememberPassword={rememberPassword}
-                loading={loading}
-                success={phase === 'success' || phase === 'exiting'}
-                error={error}
-                onApiBaseChange={setApiBase}
-                onEditingBaseChange={setShowCustomBase}
-                onManagementKeyChange={setManagementKey}
-                onShowKeyChange={setShowKey}
-                onRememberPasswordChange={setRememberPassword}
-                onSubmit={handleSubmit}
-              />
-            </div>
-          )}
+      {showSplash ? (
+        <main className={styles.splash} role="status" aria-live="polite">
+          <img src={brandMark} alt="" width="68" height="68" />
+          <h1 className={styles.title}>{t('splash.title')}</h1>
+          <p>{t('login.submitting')}</p>
         </main>
-      </div>
+      ) : (
+        <>
+          <DotMatrixHero />
+          <header className={styles.tools}>
+            <Preferences showLanguage />
+          </header>
+          <main className={styles.column}>
+            <h1 className={styles.title}>{t('splash.subtitle')}</h1>
+            <p className={styles.intro}>{t('login.intro')}</p>
+            <LoginForm
+              apiBase={apiBase}
+              detectedBase={detectedBase}
+              editingBase={showCustomBase}
+              managementKey={managementKey}
+              showKey={showKey}
+              rememberPassword={rememberPassword}
+              loading={loading}
+              success={phase === 'success' || phase === 'exiting'}
+              error={error}
+              onApiBaseChange={setApiBase}
+              onEditingBaseChange={setShowCustomBase}
+              onManagementKeyChange={setManagementKey}
+              onShowKeyChange={setShowKey}
+              onRememberPasswordChange={setRememberPassword}
+              onSubmit={handleSubmit}
+            />
+          </main>
+          <footer className={styles.footer}>
+            <span>{__APP_VERSION__}</span>
+            <a href="https://help.router-for.me/" target="_blank" rel="noopener noreferrer">
+              <IconBookOpen size={16} />
+              {t('system_info.link_docs')}
+            </a>
+            <a
+              href="https://github.com/router-for-me/Cli-Proxy-API-Management-Center"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <IconGithub size={16} />
+              GitHub
+            </a>
+          </footer>
+        </>
+      )}
     </div>
   );
 }

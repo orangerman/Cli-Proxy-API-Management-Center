@@ -67,6 +67,7 @@ export function ConfigPage() {
   const showNotification = useNotificationStore((state) => state.showNotification);
   const connectionStatus = useAuthStore((state) => state.connectionStatus);
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
+  const verticalTabs = useMediaQuery('(min-width: 1100px)');
   const isMobile = useMediaQuery('(max-width: 768px)');
   const revealRef = useRevealGroup<HTMLDivElement>();
 
@@ -333,9 +334,10 @@ export function ConfigPage() {
       </div>
 
       {mode === 'visual' ? (
-        <>
+        <div className={styles.workspace}>
           <div className={styles.tabsRow} data-reveal>
             <ConfigTabs
+              vertical={verticalTabs}
               active={activeSection}
               errorCounts={errorCounts}
               dirtyTabs={dirtyTabs}
@@ -351,7 +353,7 @@ export function ConfigPage() {
           >
             {renderActiveSection()}
           </div>
-        </>
+        </div>
       ) : (
         <SourcePanel
           search={sourceSearch}

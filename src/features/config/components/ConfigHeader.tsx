@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconRefreshCw } from '@/components/ui/icons';
 import type { HeaderMetaSegment } from '../uiState';
-import styles from './ConfigHeader.module.scss';
+import styles from '@/components/layout/PageHeader.module.scss';
 
 export type ConfigHeaderProps = {
   /** ▍mono meta 行的段落序列（uiState.buildHeaderMeta 的产物）。 */

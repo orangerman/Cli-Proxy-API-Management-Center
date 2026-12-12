@@ -79,15 +79,6 @@
   padding-bottom: 1px;
 }
 
-/* 零凭证：LiveWire 式虚线基线 */
-.idleLine {
-  flex: 1;
-  height: 0;
-  border-bottom: 2px dashed var(--text-quaternary);
-  opacity: 0.6;
-  margin-bottom: 6px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .bar {
     animation: none;

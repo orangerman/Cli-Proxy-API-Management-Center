@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { normalizeUsageSummary } from '@/services/api/usageSummary';
-import { hasPrice, summarize, reportCSV } from '@/features/dashboard/report';
+import { hasPrice, summarize, reportCSV, sortUsage } from '@/features/dashboard/report';
 import { estimateExhaustion } from '@/features/quota/estimateExhaustion';
 
 const row = {
@@ -41,6 +41,20 @@ test('zero-token failures cannot turn unknown pricing into a zero dollar estimat
   expect(csv).toContain("'=SUM(1,2)");
   expect(csv).toContain('120,,4,1,,25,2,400,2');
   expect(() => normalizeUsageSummary({ models: [{ ...row, empty_requests: 2 }] })).toThrow();
+});
+
+test('sorting usage keeps missing values last and preserves the original report', () => {
+  const unknown = normalizeUsageSummary({ models: [row] }).models[0];
+  const slow = { ...unknown, model: 'slow', tps: 10, unpricedRequests: 0, estimatedCostUsd: 1 };
+  const fast = { ...slow, model: 'fast', tps: 100, estimatedCostUsd: 2, failed: 0 };
+  const missing = { ...unknown, tps: null };
+  const rows = [missing, fast, slow];
+  for (const key of ['tps', 'estimatedCostUsd'] as const) {
+    expect(sortUsage(rows, { key, direction: 'ascending' })).toEqual([slow, fast, missing]);
+    expect(sortUsage(rows, { key, direction: 'descending' })).toEqual([fast, slow, missing]);
+  }
+  expect(sortUsage(rows, { key: 'success', direction: 'descending' })[0]).toBe(fast);
+  expect(sortUsage(rows, null)).toEqual([missing, fast, slow]);
 });
 
 test('quota projections require fresh observations before the reset', () => {

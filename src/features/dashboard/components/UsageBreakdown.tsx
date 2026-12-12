@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { UsageSummary, ModelUsageSummary } from '@/services/api/usageSummary';
-import { downloadReport, hasPrice, type Group } from '../report';
+import { IconDownload, IconChevronUp, IconChevronDown } from '@/components/ui/icons';
+import {
+  downloadReport,
+  hasPrice,
+  sortUsage,
+  summarize,
+  type Group,
+  type ReportSort,
+} from '../report';
 import styles from './ModelUsage.module.scss';
 
 interface Props {
@@ -10,18 +18,22 @@ interface Props {
   money: (n: number) => string;
 }
 
-export function UsageTrend({ data, count, money }: Props) {
+const colors = ['var(--primary-color)', '#39c5cf', '#a475f9', '#2da44e', '#e3b341', '#f778ba'];
+
+export function UsageTrend({ data, count, money, loading }: Props & { loading: boolean }) {
   const { t, i18n } = useTranslation();
   const [metric, setMetric] = useState<'total_tokens' | 'cost'>('total_tokens');
   const [highlight, setHighlight] = useState<string>();
+  const [activeModel, setActiveModel] = useState<string>();
   const byDay = (data?.days.length ?? 0) > 1;
   const cost = metric === 'cost';
   const value = (row: ModelUsageSummary) => (cost ? row.estimatedCostUsd : row.totalTokens);
   const models = data?.models ?? [];
-  const rows = byDay
-    ? (data?.days ?? [])
-    : [...models].sort((a, b) => value(b) - value(a)).slice(0, 6);
-  const total = models.reduce((sum, row) => sum + value(row), 0);
+  const ranked = byDay ? [] : [...models].sort((a, b) => value(b) - value(a));
+  const rows = byDay ? (data?.days ?? []) : ranked.slice(0, colors.length);
+  const rest = ranked.length > rows.length ? summarize(ranked.slice(rows.length)) : null;
+  const other = rest ? (cost ? rest.cost : rest.tokens) : 0;
+  const total = rows.reduce((sum, row) => sum + value(row), other);
   const peak = Math.max(...rows.map(value)) || 1;
   const display = (row: ModelUsageSummary) =>
     cost
@@ -34,6 +46,21 @@ export function UsageTrend({ data, count, money }: Props) {
     maximumFractionDigits: 1,
   });
   const selected = rows.find((row) => row.date === highlight) ?? rows[rows.length - 1];
+  const active = rows.find((row) => row.model === activeModel);
+  const slices: string[] = [];
+  let end = 0;
+  if (!byDay && total > 0) {
+    for (const [index, row] of rows.entries()) {
+      const start = end;
+      end += (value(row) / total) * 100;
+      if (end === start) continue;
+      const gap = Math.min(0.45, (end - start) / 5);
+      const color = active && active !== row ? 'var(--border-primary)' : colors[index];
+      slices.push(`${color} ${start}% ${end - gap}%`, `var(--surface) ${end - gap}% ${end}%`);
+    }
+    // Requests outside the top six still count towards the full circle.
+    slices.push(`var(--border-color) ${end}% 100%`);
+  }
   return (
     <div className={styles.trend}>
       <header className={styles.header}>
@@ -47,7 +74,9 @@ export function UsageTrend({ data, count, money }: Props) {
         </div>
       </header>
       {!rows.length ? (
-        <p className={styles.empty}>{data ? t('dashboard_usage.empty') : '—'}</p>
+        <p className={styles.empty}>
+          {loading ? t('common.loading') : data ? t('dashboard_usage.empty') : '—'}
+        </p>
       ) : byDay && selected ? (
         <>
           <div className={styles.readout}>
@@ -95,22 +124,62 @@ export function UsageTrend({ data, count, money }: Props) {
         </>
       ) : (
         <div className={styles.distribution}>
-          {rows.map((row) => (
-            <div key={row.model}>
-              <div>
-                <span>{row.model}</span>
-                <strong>
-                  {display(row)}
-                  {total > 0 && (!cost || hasPrice(row)) && (
-                    <span className={styles.share}>{((value(row) / total) * 100).toFixed(1)}%</span>
-                  )}
-                </strong>
-              </div>
-              <div className={styles.track}>
-                <span style={{ width: (value(row) / peak) * 100 + '%' }} />
-              </div>
+          <div
+            className={styles.ring}
+            style={{
+              background: slices.length ? 'conic-gradient(' + slices.join(',') + ')' : undefined,
+            }}
+            aria-hidden="true"
+          >
+            <div>
+              <strong>
+                {active && total > 0 && (!cost || hasPrice(active))
+                  ? ((value(active) / total) * 100).toFixed(1) + '%'
+                  : count(models.length)}
+              </strong>
+              <span>
+                {active && total > 0 && (!cost || hasPrice(active))
+                  ? active.model
+                  : t('dashboard_report.models')}
+              </span>
             </div>
-          ))}
+          </div>
+          <div className={styles.legend}>
+            {rows.map((row, index) => (
+              <button
+                type="button"
+                key={row.model}
+                aria-pressed={active === row}
+                title={row.model}
+                onClick={() => setActiveModel(active === row ? undefined : row.model)}
+              >
+                <i style={{ background: colors[index] }} />
+                <span>{row.model}</span>
+                <strong>{display(row)}</strong>
+                <span className={styles.share}>
+                  {total > 0 && (!cost || hasPrice(row))
+                    ? ((value(row) / total) * 100).toFixed(1) + '%'
+                    : '—'}
+                </span>
+              </button>
+            ))}
+            {rest && (
+              <div className={styles.other}>
+                <i style={{ background: 'var(--border-color)' }} />
+                <span>{t('dashboard_report.other')}</span>
+                <strong>
+                  {cost
+                    ? rest.priced
+                      ? money(other) + (rest.unpriced ? ' *' : '')
+                      : '—'
+                    : count(other)}
+                </strong>
+                <span className={styles.share}>
+                  {total && (!cost || rest.priced) ? ((other / total) * 100).toFixed(1) + '%' : '—'}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
       )}
       {cost && models.some((row) => row.unpricedRequests > 0) && (
@@ -130,14 +199,36 @@ export function UsageBreakdown({
 }: Props & { rangeName: string; loading: boolean; error: boolean }) {
   const { t } = useTranslation();
   const [group, setGroup] = useState<Group>('models');
-  const rows = data?.[group] ?? [];
+  const [sort, setSort] = useState<ReportSort | null>(null);
+  const rows = sortUsage(data?.[group] ?? [], sort);
+  const columns = [
+    ['name', 'dashboard_report.' + group],
+    ['requests', 'dashboard_usage.requests'],
+    ['success', 'dashboard.success_rate'],
+    ['tps', 'dashboard_report.speed'],
+    ['ttftMs', 'dashboard_report.ttft'],
+    ['totalTokens', 'dashboard_usage.total_tokens'],
+    ['estimatedCostUsd', 'dashboard_usage.cost'],
+    ['inputTokens', 'dashboard_usage.input'],
+    ['outputTokens', 'dashboard_usage.output'],
+    ['cacheReadTokens', 'dashboard_usage.cache_read'],
+    ['cacheWriteTokens', 'dashboard_usage.cache_write'],
+  ] as const;
   const groups: Group[] = ['models', 'devices', 'days'];
   return (
     <section className={styles.breakdown}>
       <header className={styles.header}>
         <div className={styles.periods}>
           {groups.map((k) => (
-            <button key={k} type="button" aria-pressed={group === k} onClick={() => setGroup(k)}>
+            <button
+              key={k}
+              type="button"
+              aria-pressed={group === k}
+              onClick={() => {
+                setGroup(k);
+                setSort(null);
+              }}
+            >
               {t('dashboard_report.' + k)}
             </button>
           ))}
@@ -148,6 +239,7 @@ export function UsageBreakdown({
           disabled={!rows.length}
           onClick={() => downloadReport(rows, 'usage-' + group + '-' + rangeName)}
         >
+          <IconDownload size={15} />
           {t('dashboard_report.export')}
         </button>
       </header>
@@ -155,17 +247,28 @@ export function UsageBreakdown({
         <table>
           <thead>
             <tr>
-              <th scope="col">{t('dashboard_report.' + group)}</th>
-              <th scope="col">{t('dashboard_usage.requests')}</th>
-              <th scope="col">{t('dashboard.success_rate')}</th>
-              <th scope="col">{t('dashboard_report.speed')}</th>
-              <th scope="col">{t('dashboard_report.ttft')}</th>
-              <th scope="col">{t('dashboard_usage.total_tokens')}</th>
-              <th scope="col">{t('dashboard_usage.cost')}</th>
-              <th scope="col">{t('dashboard_usage.input')}</th>
-              <th scope="col">{t('dashboard_usage.output')}</th>
-              <th scope="col">{t('dashboard_usage.cache_read')}</th>
-              <th scope="col">{t('dashboard_usage.cache_write')}</th>
+              {columns.map(([key, label]) => {
+                const direction = sort?.key === key ? sort.direction : undefined;
+                const Arrow = direction === 'ascending' ? IconChevronUp : IconChevronDown;
+                return (
+                  <th scope="col" key={key} aria-sort={direction}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSort({
+                          key,
+                          direction:
+                            direction === 'descending' || (!direction && key === 'name')
+                              ? 'ascending'
+                              : 'descending',
+                        })
+                      }
+                    >
+                      {t(label)} <Arrow size={12} />
+                    </button>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
@@ -210,16 +313,14 @@ export function UsageBreakdown({
                 </tr>
               );
             })}
-            {!rows.length && (
-              <tr>
-                <td colSpan={11} className={styles.empty}>
-                  {loading ? t('common.loading') : error ? '—' : t('dashboard_usage.empty')}
-                </td>
-              </tr>
-            )}
           </tbody>
         </table>
       </div>
+      {!rows.length && (
+        <p className={styles.empty}>
+          {loading ? t('common.loading') : error ? '—' : t('dashboard_usage.empty')}
+        </p>
+      )}
     </section>
   );
 }

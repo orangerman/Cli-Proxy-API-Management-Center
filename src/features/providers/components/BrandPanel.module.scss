@@ -15,7 +15,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 12px 10px 10px;
-  border-radius: 12px;
+  border-radius: $radius-lg;
   border: 1px solid var(--border-color);
   background: color-mix(in srgb, var(--bg-primary) 70%, transparent);
 }
@@ -45,7 +45,7 @@
   gap: 6px;
   flex-shrink: 0;
   padding: 7px 12px;
-  border-radius: $radius-full;
+  border-radius: $radius-md;
   border: 1px solid var(--border-primary);
   background: var(--bg-secondary);
   color: var(--text-primary);
@@ -104,7 +104,7 @@
   align-items: center;
   gap: 12px;
   padding: 56px 24px;
-  border-radius: 14px;
+  border-radius: $radius-lg;
   border: 1px dashed var(--border-primary);
   text-align: center;
 }
@@ -139,7 +139,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  border-radius: $radius-full;
+  border-radius: $radius-md;
   font-size: 13px;
   font-weight: 600;
   line-height: 1;

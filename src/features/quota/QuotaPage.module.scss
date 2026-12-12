@@ -53,8 +53,8 @@
   flex: 0 1 340px;
   min-width: 0;
   height: 36px;
-  border: 1px solid transparent;
-  border-radius: 10px;
+  border: 1px solid var(--border-primary);
+  border-radius: $radius-md;
   background: var(--bg-secondary);
   color: var(--text-secondary);
 
@@ -135,8 +135,8 @@
 
   button[aria-haspopup='listbox'] {
     height: 36px;
-    border-color: transparent;
-    border-radius: 10px;
+    border-color: var(--border-primary);
+    border-radius: $radius-md;
     background: transparent;
     box-shadow: none;
     color: var(--text-secondary);
@@ -187,7 +187,7 @@
   color: var(--danger-color);
   background: var(--bg-error-light);
   border: 1px solid var(--warning-border);
-  border-radius: 10px;
+  border-radius: $radius-md;
   padding: 9px 12px;
   overflow-wrap: anywhere;
 }
@@ -197,13 +197,20 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 16px;
   min-width: 0;
   margin-top: 10px;
 }
 
 .providerGroup {
   min-width: 0;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: $radius-lg;
+}
+
+.groupCards {
+  padding-inline: 14px;
 }
 
 .groupCards > [data-stacked-key] {
@@ -215,7 +222,10 @@
   align-items: baseline;
   gap: 9px;
   margin: 0;
-  padding-bottom: 4px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: $radius-lg $radius-lg 0 0;
+  background: var(--bg-quinary);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
@@ -223,6 +233,9 @@
 }
 
 .providerCount {
+  padding-inline: 6px;
+  border-radius: $radius-full;
+  background: var(--bg-tertiary);
   font-size: 12px;
   font-weight: 400;
   font-variant-numeric: tabular-nums;

@@ -75,6 +75,7 @@
     "subtitle": "Центр управления"
   },
   "login": {
+    "intro": "Подключитесь к CLI Proxy API с ключом управления.",
     "connection_current": "Текущий URL",
     "connection_edit": "Изменить",
     "connection_done": "Готово",
@@ -82,7 +83,7 @@
     "custom_connection_label": "Пользовательский URL подключения",
     "custom_connection_placeholder": "Напр.: https://example.com:8317",
     "custom_connection_hint": "По умолчанию используется текущий URL. При необходимости замените его.",
-    "remember_password_label": "Запомнить пароль",
+    "remember_password_label": "Запомнить ключ",
     "management_key_label": "Ключ управления",
     "management_key_placeholder": "Введите ключ управления",
     "show_key": "Показать ключ",
@@ -103,6 +104,8 @@
     "error_ssl": "Ошибка проверки SSL/TLS сертификата"
   },
   "header": {
+    "search": "Поиск страниц",
+    "no_results": "Страницы не найдены",
     "refresh_all": "Обновить всё",
     "logout": "Выйти"
   },
@@ -2086,9 +2089,9 @@
   },
   "theme": {
     "switch": "Тема",
-    "light": "Шерстяная бумага",
-    "white": "Чисто-белая",
-    "dark": "Тёмная",
+    "light": "Светло-серая",
+    "white": "GitHub Light",
+    "dark": "GitHub Dark",
     "auto": "Следовать системе"
   },
   "sidebar": {

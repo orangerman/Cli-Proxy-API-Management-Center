@@ -38,7 +38,7 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
 
 .title {
   margin: 0;
-  font-size: clamp(26px, 3.2vw, 30px);
+  font-size: clamp(22px, 2vw, 26px);
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -235,7 +235,7 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
   gap: 12px;
   padding: 14px $tier-pad $tier-pad;
   border: 1px solid var(--border-color);
-  border-radius: 14px;
+  border-radius: $radius-lg;
   background: var(--bg-primary);
   transition:
     border-color var(--dur-hover) var(--ease-out-strong),
@@ -383,12 +383,12 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
 
 .policy {
   position: sticky;
-  top: 16px;
+  top: calc(var(--header-height) + 16px);
   display: flex;
   flex-direction: column;
-  padding: 20px;
+  padding: 16px;
   border: 1px solid var(--border-color);
-  border-radius: 14px;
+  border-radius: $radius-lg;
   background: var(--bg-primary);
 
   @media (max-width: $layout-stack) {
@@ -446,8 +446,8 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
   flex-direction: column;
   gap: 2px;
   padding: 3px;
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  border-radius: $radius-md;
+  background: var(--bg-tertiary);
 }
 
 .strategyOption,

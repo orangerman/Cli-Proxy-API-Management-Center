@@ -1,6 +1,5 @@
 import {
   ReactNode,
-  RefObject,
   SVGProps,
   useCallback,
   useEffect,
@@ -34,15 +33,14 @@ import {
   IconSidebarRouting,
   IconSidebarSystem,
   IconChevronDown,
+  IconSearch,
 } from '@/components/ui/icons';
-import { INLINE_LOGO_JPEG } from '@/assets/logoInline';
+import brandMark from '@/assets/mark.svg';
 import {
   useAuthStore,
   useLoginTransitionStore,
   useConfigStore,
-  useLanguageStore,
   useNotificationStore,
-  useThemeStore,
 } from '@/stores';
 import { AUTH_FILES_CHANGED_EVENT } from '@/features/authFiles/authFilesEvents';
 import {
@@ -52,10 +50,11 @@ import {
   type PluginResourceEntry,
 } from '@/features/plugins/pluginResources';
 import { triggerHeaderRefresh } from '@/hooks/useHeaderRefresh';
-import { LANGUAGE_LABEL_KEYS, LANGUAGE_ORDER } from '@/utils/constants';
-import { isSupportedLanguage } from '@/utils/language';
+import { Preferences } from './Preferences';
+import { PageSearch } from './PageSearch';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { lockScroll, unlockScroll } from '@/components/ui/scrollLock';
 import { getSidebarShortcutLabel, isSidebarToggleShortcut } from '@/utils/sidebarShortcut';
-import type { Theme } from '@/types';
 
 const sidebarIcons: Record<string, ReactNode> = {
   dashboard: <IconSidebarDashboard size={18} />,
@@ -105,39 +104,6 @@ interface SidebarNavGroup {
 const flattenNavItems = (items: SidebarNavItem[]): SidebarNavLinkItem[] =>
   items.flatMap((item) => (item.kind === 'drawer' ? item.children : [item]));
 
-/** 点击菜单外或按下 Escape 时关闭弹出菜单 */
-function useMenuDismiss(
-  open: boolean,
-  menuRef: RefObject<HTMLDivElement | null>,
-  onClose: () => void
-) {
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    const handlePointerDown = (event: MouseEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) {
-        onClose();
-      }
-    };
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleEscape);
-
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [open, menuRef, onClose]);
-}
-
 function PluginSidebarIcon({ src }: { src: string }) {
   const [failed, setFailed] = useState(false);
   const showImage = Boolean(src) && !failed;
@@ -151,8 +117,8 @@ function PluginSidebarIcon({ src }: { src: string }) {
 
 // Header action icons - smaller size for header buttons
 const headerIconProps: SVGProps<SVGSVGElement> = {
-  width: 16,
-  height: 16,
+  width: 18,
+  height: 18,
   viewBox: '0 0 24 24',
   fill: 'none',
   stroke: 'currentColor',
@@ -183,70 +149,10 @@ const headerIcons = {
       <path d="m6 6 12 12" />
     </svg>
   ),
-  chevronLeft: (
+  panel: (
     <svg {...headerIconProps}>
-      <path d="m14 18-6-6 6-6" />
-    </svg>
-  ),
-  chevronRight: (
-    <svg {...headerIconProps}>
-      <path d="m10 6 6 6-6 6" />
-    </svg>
-  ),
-  language: (
-    <svg {...headerIconProps}>
-      <circle cx="12" cy="12" r="10" />
-      <path d="M2 12h20" />
-      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-    </svg>
-  ),
-  sun: (
-    <svg {...headerIconProps}>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2" />
-      <path d="M12 20v2" />
-      <path d="m4.93 4.93 1.41 1.41" />
-      <path d="m17.66 17.66 1.41 1.41" />
-      <path d="M2 12h2" />
-      <path d="M20 12h2" />
-      <path d="m6.34 17.66-1.41 1.41" />
-      <path d="m19.07 4.93-1.41 1.41" />
-    </svg>
-  ),
-  moon: (
-    <svg {...headerIconProps}>
-      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" />
-    </svg>
-  ),
-  whiteTheme: (
-    <svg {...headerIconProps}>
-      <circle cx="12" cy="12" r="7" />
-      <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none" />
-    </svg>
-  ),
-  autoTheme: (
-    <svg {...headerIconProps}>
-      <defs>
-        <clipPath id="mainLayoutAutoThemeSunLeftHalf">
-          <rect x="0" y="0" width="12" height="24" />
-        </clipPath>
-      </defs>
-      <circle cx="12" cy="12" r="4" />
-      <circle
-        cx="12"
-        cy="12"
-        r="4"
-        clipPath="url(#mainLayoutAutoThemeSunLeftHalf)"
-        fill="currentColor"
-      />
-      <path d="M12 2v2" />
-      <path d="M12 20v2" />
-      <path d="M4.93 4.93l1.41 1.41" />
-      <path d="M17.66 17.66l1.41 1.41" />
-      <path d="M2 12h2" />
-      <path d="M20 12h2" />
-      <path d="M6.34 17.66l-1.41 1.41" />
-      <path d="M19.07 4.93l-1.41 1.41" />
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <path d="M9 4v16" />
     </svg>
   ),
   logout: (
@@ -257,57 +163,6 @@ const headerIcons = {
     </svg>
   ),
 };
-
-const THEME_CARDS: Array<{
-  key: Theme;
-  labelKey: string;
-  colors: { bg: string; card: string; border: string; text: string; textMuted: string };
-}> = [
-  {
-    key: 'auto',
-    labelKey: 'theme.auto',
-    colors: {
-      bg: 'linear-gradient(135deg, #ffffff 0 50%, #0e0f12 50% 100%)',
-      card: 'linear-gradient(135deg, #ffffff 0 50%, #16171b 50% 100%)',
-      border: '#bdbdbd',
-      text: '#0e3f66',
-      textMuted: 'linear-gradient(135deg, #c9c9c9 0 50%, #565865 50% 100%)',
-    },
-  },
-  {
-    key: 'white',
-    labelKey: 'theme.white',
-    colors: {
-      bg: '#ffffff',
-      card: '#ffffff',
-      border: '#e6e6e6',
-      text: '#0e3f66',
-      textMuted: '#a09ea4',
-    },
-  },
-  {
-    key: 'light',
-    labelKey: 'theme.light',
-    colors: {
-      bg: '#efece5',
-      card: '#fbfaf6',
-      border: '#e0dcd2',
-      text: '#0e3f66',
-      textMuted: '#a09ea4',
-    },
-  },
-  {
-    key: 'dark',
-    labelKey: 'theme.dark',
-    colors: {
-      bg: '#0e0f12',
-      card: '#16171b',
-      border: '#2a2b32',
-      text: '#5fa8de',
-      textMuted: '#858794',
-    },
-  },
-];
 
 const renderMainRoutes = (location: Location) => <MainRoutes location={location} />;
 
@@ -324,12 +179,20 @@ export function MainLayout() {
   const fetchConfig = useConfigStore((state) => state.fetchConfig);
   const clearCache = useConfigStore((state) => state.clearCache);
 
-  const theme = useThemeStore((state) => state.theme);
-  const setTheme = useThemeStore((state) => state.setTheme);
-  const language = useLanguageStore((state) => state.language);
-  const setLanguage = useLanguageStore((state) => state.setLanguage);
-
+  const mobile = useMediaQuery('(max-width: 768px)');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const mobileCloseRef = useRef<HTMLButtonElement>(null);
+  const drawerOpen = mobile && sidebarOpen;
+  const serverVersion = useAuthStore((state) => state.serverVersion);
+  const host = useMemo(() => {
+    try {
+      return new URL(apiBase).host;
+    } catch {
+      return '';
+    }
+  }, [apiBase]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [authFilesCount, setAuthFilesCount] = useState<number | null>(null);
   const [railTooltip, setRailTooltip] = useState<{
@@ -339,8 +202,6 @@ export function MainLayout() {
     anchorTop: number;
     top: number;
   } | null>(null);
-  const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
-  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [pluginData, setPluginData] = useState<{
     apiBase: string;
     resources: PluginResourceEntry[];
@@ -359,45 +220,29 @@ export function MainLayout() {
   const authFilesCountRequestRef = useRef(0);
   const railTooltipRef = useRef<HTMLDivElement | null>(null);
   const focusedRailItemRef = useRef<HTMLElement | null>(null);
-  const languageMenuRef = useRef<HTMLDivElement | null>(null);
-  const themeMenuRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
 
   const fullBrandName = 'CLI Proxy API Management Center';
-  const abbrBrandName = t('title.abbr');
+  const abbrBrandName = t('splash.title');
   const arrivingFromLogin = useLoginTransitionStore((state) => state.phase === 'revealing');
   const isLogsPage = location.pathname.startsWith('/logs');
   const isPluginResourcePage = location.pathname.startsWith('/plugin-pages');
-  const showSidebarLabels = !sidebarCollapsed || sidebarOpen;
+  const showSidebarLabels = !sidebarCollapsed || mobile;
 
-  // Keep floating header height available to sticky mobile elements and overlays.
-  useLayoutEffect(() => {
-    const updateHeaderHeight = () => {
-      const height = headerRef.current?.offsetHeight;
-      if (height) {
-        document.documentElement.style.setProperty('--header-height', `${height}px`);
-      }
-    };
+  useEffect(() => {
+    if (!mobile) setSidebarOpen(false);
+  }, [mobile]);
 
-    updateHeaderHeight();
-
-    const resizeObserver =
-      typeof ResizeObserver !== 'undefined' && headerRef.current
-        ? new ResizeObserver(updateHeaderHeight)
-        : null;
-    if (resizeObserver && headerRef.current) {
-      resizeObserver.observe(headerRef.current);
-    }
-
-    window.addEventListener('resize', updateHeaderHeight);
-
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const trigger = headerRef.current?.querySelector<HTMLButtonElement>('.mobile-menu-btn');
+    lockScroll();
+    mobileCloseRef.current?.focus();
     return () => {
-      if (resizeObserver) {
-        resizeObserver.disconnect();
-      }
-      window.removeEventListener('resize', updateHeaderHeight);
+      unlockScroll();
+      trigger?.focus({ preventScroll: true });
     };
-  }, []);
+  }, [drawerOpen]);
 
   useLayoutEffect(() => {
     if (!railTooltip) return;
@@ -458,40 +303,6 @@ export function MainLayout() {
       document.documentElement.style.removeProperty('--content-center-x');
     };
   }, []);
-
-  const closeLanguageMenu = useCallback(() => setLanguageMenuOpen(false), []);
-  const closeThemeMenu = useCallback(() => setThemeMenuOpen(false), []);
-  useMenuDismiss(languageMenuOpen, languageMenuRef, closeLanguageMenu);
-  useMenuDismiss(themeMenuOpen, themeMenuRef, closeThemeMenu);
-
-  const toggleLanguageMenu = useCallback(() => {
-    setLanguageMenuOpen((prev) => !prev);
-    setThemeMenuOpen(false);
-  }, []);
-
-  const toggleThemeMenu = useCallback(() => {
-    setThemeMenuOpen((prev) => !prev);
-    setLanguageMenuOpen(false);
-  }, []);
-
-  const handleThemeSelect = useCallback(
-    (nextTheme: Theme) => {
-      setTheme(nextTheme);
-      setThemeMenuOpen(false);
-    },
-    [setTheme]
-  );
-
-  const handleLanguageSelect = useCallback(
-    (nextLanguage: string) => {
-      if (!isSupportedLanguage(nextLanguage)) {
-        return;
-      }
-      setLanguage(nextLanguage);
-      setLanguageMenuOpen(false);
-    },
-    [setLanguage]
-  );
 
   useEffect(() => {
     fetchConfig().catch(() => {
@@ -755,6 +566,7 @@ export function MainLayout() {
   }, []);
 
   const handleRefreshAll = async () => {
+    setRefreshing(true);
     clearCache();
     const results = await Promise.allSettled([
       fetchConfig(true),
@@ -762,6 +574,7 @@ export function MainLayout() {
       loadAuthFilesCount(),
       triggerHeaderRefresh(),
     ]);
+    setRefreshing(false);
     const rejected = results.find((result) => result.status === 'rejected');
     if (rejected && rejected.status === 'rejected') {
       const reason = rejected.reason;
@@ -843,16 +656,38 @@ export function MainLayout() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.repeat) return;
+      if (drawerOpen && (event.key === 'Escape' || isSidebarToggleShortcut(event))) {
+        event.preventDefault();
+        setSidebarOpen(false);
+        return;
+      }
+      if (document.body.classList.contains('modal-open')) return;
       if (isSidebarToggleShortcut(event)) {
         event.preventDefault();
         hideRailTooltip();
-        setSidebarCollapsed((prev) => !prev);
+        if (mobile) setSidebarOpen(true);
+        else setSidebarCollapsed((prev) => !prev);
+      }
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        event.key.toLowerCase() === 'k' &&
+        !event.altKey &&
+        !event.shiftKey &&
+        !(
+          event.target instanceof HTMLElement &&
+          (event.target.isContentEditable || event.target.matches('input, textarea, select'))
+        )
+      ) {
+        event.preventDefault();
+        hideRailTooltip();
+        setSearchOpen(true);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [hideRailTooltip]);
+  }, [hideRailTooltip, mobile, drawerOpen]);
 
   const renderNavBadge = (badge?: number, badgeLabel?: string) =>
     typeof badge === 'number' ? (
@@ -980,202 +815,140 @@ export function MainLayout() {
     );
   };
 
-  const mobileSidebarToggleLabel = sidebarOpen
+  const mobileSidebarToggleLabel = drawerOpen
     ? t('sidebar.toggle_collapse', { defaultValue: 'Close navigation' })
     : t('sidebar.toggle_expand', { defaultValue: 'Open navigation' });
 
   const sidebarToggleLabel = sidebarCollapsed ? t('sidebar.expand') : t('sidebar.collapse');
 
+  const connectionLabel =
+    connectionStatus === 'error' ? t('common.error') : t(`common.${connectionStatus}_status`);
   return (
     <div
       className={`app-shell ${sidebarCollapsed ? 'sidebar-is-collapsed' : ''} ${
         arrivingFromLogin ? 'app-shell--arriving' : ''
       }`}
     >
-      <header className="main-header" ref={headerRef}>
+      {searchOpen && (
+        <PageSearch
+          pages={navItems.map((item) => ({
+            path: item.path,
+            icon: item.icon,
+            label: item.label ?? (item.labelKey ? t(item.labelKey) : ''),
+            meta: item.meta ?? (item.metaKey ? t(item.metaKey) : ''),
+          }))}
+          onClose={() => setSearchOpen(false)}
+        />
+      )}
+      <header className="main-header" ref={headerRef} inert={drawerOpen}>
         <button
           type="button"
-          className="sidebar-toggle-floating"
+          className="sidebar-toggle"
           onClick={() => {
             hideRailTooltip();
             setSidebarCollapsed((prev) => !prev);
           }}
-          onMouseEnter={(event) =>
-            handleRailTooltipMouseEnter(event, 'sidebar-toggle', sidebarToggleLabel, shortcutText)
-          }
-          onMouseLeave={handleRailTooltipMouseLeave}
-          onFocus={(event) =>
-            handleRailTooltipFocus(event, 'sidebar-toggle', sidebarToggleLabel, shortcutText)
-          }
-          onBlur={(event) =>
-            handleRailTooltipBlur(event, 'sidebar-toggle', sidebarToggleLabel, shortcutText)
-          }
+          title={`${sidebarToggleLabel} (${shortcutText})`}
           aria-label={`${sidebarToggleLabel} (${shortcutText})`}
-          aria-describedby={railTooltip?.targetID === 'sidebar-toggle' ? NAV_TOOLTIP_ID : undefined}
+          aria-expanded={!sidebarCollapsed}
+          aria-controls="app-navigation"
         >
-          {sidebarCollapsed ? headerIcons.chevronRight : headerIcons.chevronLeft}
+          {headerIcons.panel}
         </button>
-
-        <div className="mobile-sidebar-actions">
-          <Button
-            className="mobile-menu-btn"
-            variant="ghost"
-            size="sm"
-            onClick={() => setSidebarOpen((prev) => !prev)}
-            title={mobileSidebarToggleLabel}
-            aria-label={mobileSidebarToggleLabel}
+        <button
+          type="button"
+          className="mobile-menu-btn"
+          onClick={() => setSidebarOpen(true)}
+          aria-label={mobileSidebarToggleLabel}
+          aria-expanded={drawerOpen}
+          aria-controls="app-navigation"
+        >
+          {headerIcons.menu}
+        </button>
+        <NavLink
+          to="/system"
+          className="server-link"
+          data-status={connectionStatus}
+          title={t('nav.system_info')}
+        >
+          <span className="server-indicator" aria-hidden="true" />
+          <span className="server-host">{host}</span>
+          <span className="server-status">{connectionLabel}</span>
+          {serverVersion && <span className="server-version">{serverVersion}</span>}
+        </NavLink>
+        <div className="header-actions">
+          <button
+            type="button"
+            className="page-search"
+            aria-label={t('header.search')}
+            aria-haspopup="dialog"
+            onClick={() => setSearchOpen(true)}
           >
-            {sidebarOpen ? headerIcons.close : headerIcons.menu}
-          </Button>
-        </div>
-
-        <div className="header-actions floating-actions">
+            <IconSearch size={16} />
+            <span>{t('header.search')}</span>
+            <kbd>{isMac ? '⌘ K' : 'Ctrl K'}</kbd>
+          </button>
           <Button
             variant="ghost"
             size="sm"
             onClick={handleRefreshAll}
+            aria-label={t('header.refresh_all')}
+            aria-busy={refreshing}
+            disabled={refreshing}
             title={t('header.refresh_all')}
           >
             {headerIcons.refresh}
           </Button>
-          <div className={`language-menu ${languageMenuOpen ? 'open' : ''}`} ref={languageMenuRef}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={toggleLanguageMenu}
-              title={t('language.switch')}
-              aria-label={t('language.switch')}
-              aria-haspopup="menu"
-              aria-expanded={languageMenuOpen}
-            >
-              {headerIcons.language}
-            </Button>
-            {languageMenuOpen && (
-              <div
-                className="notification entering language-menu-popover"
-                role="menu"
-                aria-label={t('language.switch')}
-              >
-                {LANGUAGE_ORDER.map((lang) => (
-                  <button
-                    key={lang}
-                    type="button"
-                    className={`language-menu-option ${language === lang ? 'active' : ''}`}
-                    onClick={() => handleLanguageSelect(lang)}
-                    role="menuitemradio"
-                    aria-checked={language === lang}
-                  >
-                    <span>{t(LANGUAGE_LABEL_KEYS[lang])}</span>
-                    {language === lang ? <span className="language-menu-check">✓</span> : null}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className={`theme-menu ${themeMenuOpen ? 'open' : ''}`} ref={themeMenuRef}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={toggleThemeMenu}
-              title={t('theme.switch')}
-              aria-label={t('theme.switch')}
-              aria-haspopup="menu"
-              aria-expanded={themeMenuOpen}
-            >
-              {theme === 'auto'
-                ? headerIcons.autoTheme
-                : theme === 'dark'
-                  ? headerIcons.moon
-                  : theme === 'white'
-                    ? headerIcons.whiteTheme
-                    : headerIcons.sun}
-            </Button>
-            {themeMenuOpen && (
-              <div
-                className="notification entering theme-menu-popover"
-                role="menu"
-                aria-label={t('theme.switch')}
-              >
-                {THEME_CARDS.map((tc) => (
-                  <button
-                    key={tc.key}
-                    type="button"
-                    className={`theme-card ${theme === tc.key ? 'active' : ''}`}
-                    onClick={() => handleThemeSelect(tc.key)}
-                    role="menuitemradio"
-                    aria-checked={theme === tc.key}
-                  >
-                    <div
-                      className="theme-card-preview"
-                      style={{
-                        background: tc.colors.bg,
-                        border: `1px solid ${tc.colors.border}`,
-                      }}
-                    >
-                      <div
-                        className="theme-card-header"
-                        style={{
-                          background: tc.colors.card,
-                          borderBottom: `1px solid ${tc.colors.border}`,
-                        }}
-                      />
-                      <div className="theme-card-body">
-                        <div
-                          className="theme-card-sidebar"
-                          style={{
-                            background: tc.colors.card,
-                            borderRight: `1px solid ${tc.colors.border}`,
-                          }}
-                        />
-                        <div className="theme-card-content" style={{ background: tc.colors.bg }}>
-                          <div
-                            className="theme-card-line"
-                            style={{ background: tc.colors.textMuted }}
-                          />
-                          <div
-                            className="theme-card-line short"
-                            style={{ background: tc.colors.textMuted }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <span className="theme-card-label">{t(tc.labelKey)}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          <Button variant="ghost" size="sm" onClick={logout} title={t('header.logout')}>
-            {headerIcons.logout}
-          </Button>
+          <Preferences />
         </div>
       </header>
 
       <div className="main-body">
         <button
           type="button"
-          className={`sidebar-backdrop ${sidebarOpen ? 'visible' : ''}`}
+          className={`sidebar-backdrop ${drawerOpen ? 'visible' : ''}`}
           onClick={() => setSidebarOpen(false)}
           aria-label={t('common.close')}
-          aria-hidden={!sidebarOpen}
-          tabIndex={sidebarOpen ? 0 : -1}
+          aria-hidden={!drawerOpen}
+          tabIndex={-1}
         />
 
         <aside
-          className={`sidebar ${sidebarOpen ? 'open' : ''} ${sidebarCollapsed ? 'collapsed' : ''}`}
+          id="app-navigation"
+          inert={mobile && !drawerOpen}
+          className={`sidebar ${drawerOpen ? 'open' : ''} ${sidebarCollapsed && !mobile ? 'collapsed' : ''}`}
         >
           <div className="sidebar-header">
-            <div className="sidebar-brand" title={fullBrandName}>
-              <img src={INLINE_LOGO_JPEG} alt="CPAMC logo" className="sidebar-brand-logo" />
+            <NavLink
+              to="/"
+              className="sidebar-brand"
+              title={fullBrandName}
+              onClick={() => setSidebarOpen(false)}
+            >
+              <img
+                src={brandMark}
+                alt={showSidebarLabels ? '' : abbrBrandName}
+                className="sidebar-brand-logo"
+              />
               {showSidebarLabels && (
                 <span className="sidebar-brand-text">
                   <span className="sidebar-brand-title">{abbrBrandName}</span>
                 </span>
               )}
-            </div>
+            </NavLink>
+            {drawerOpen && (
+              <button
+                className="mobile-menu-btn"
+                ref={mobileCloseRef}
+                type="button"
+                onClick={() => setSidebarOpen(false)}
+                aria-label={mobileSidebarToggleLabel}
+              >
+                {headerIcons.close}
+              </button>
+            )}
           </div>
-
-          <div className="nav-section">
+          <nav className="nav-section">
             {navGroups.map((group, idx) => (
               <div className="nav-group" key={group.id}>
                 {showSidebarLabels ? (
@@ -1186,6 +959,23 @@ export function MainLayout() {
                 {group.items.map((item) => renderNavItem(item))}
               </div>
             ))}
+          </nav>
+          <div className="sidebar-footer">
+            {showSidebarLabels && (
+              <div>
+                <strong>{t('splash.subtitle')}</strong>
+                <span>{__APP_VERSION__}</span>
+              </div>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={logout}
+              title={t('header.logout')}
+              aria-label={t('header.logout')}
+            >
+              {headerIcons.logout}
+            </Button>
           </div>
         </aside>
 
@@ -1209,6 +999,7 @@ export function MainLayout() {
             isPluginResourcePage ? ' content-plugin-resource' : ''
           }`}
           ref={contentRef}
+          inert={drawerOpen}
         >
           <main
             className={`main-content${isLogsPage ? ' main-content-logs' : ''}${

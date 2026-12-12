@@ -188,18 +188,20 @@ export function OAuthPage() {
 
   return (
     <div className={styles.page} ref={revealRef}>
-      <OAuthHeader
-        providerCount={providerCount}
-        waitingCount={waitingCount}
-        addedCount={flows.addedCount}
-      />
+      <div className={styles.heading}>
+        <OAuthHeader
+          providerCount={providerCount}
+          waitingCount={waitingCount}
+          addedCount={flows.addedCount}
+        />
 
-      {/* 可选登录代理：在点磁贴之前设好，不改变一键登录的快路径 */}
-      <LoginProxyField
-        value={flows.loginProxy}
-        rejectedValue={flows.loginProxyRejected}
-        onChange={flows.setLoginProxy}
-      />
+        {/* 可选登录代理：在点磁贴之前设好，不改变一键登录的快路径 */}
+        <LoginProxyField
+          value={flows.loginProxy}
+          rejectedValue={flows.loginProxyRejected}
+          onChange={flows.setLoginProxy}
+        />
+      </div>
 
       {/* 赞助商独占首行：一张品牌卡收拢两站入口，其余提供商在下方紧凑网格 */}
       {sponsorCards.length > 0 && (

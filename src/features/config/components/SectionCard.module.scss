@@ -5,18 +5,8 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: clamp(16px, 2vw, 22px);
+  gap: 18px;
   min-width: 0;
-  box-sizing: border-box;
-  padding: clamp(20px, 2.4vw, 28px);
-  border: 1px solid var(--border-color);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
-
-  @include mobile {
-    gap: 14px;
-    padding: 16px;
-  }
 }
 
 /* 首载入场：0.45s 强减速上浮（与全站卡片入场同拍），排在头部级联
@@ -36,15 +26,8 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 10px;
-  /* 说明收进 InfoTip 后标题只占一行：徽标与标题垂直居中。 */
   align-items: center;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border-color);
-
-  @include mobile {
-    grid-template-columns: minmax(0, 1fr);
-    padding-bottom: 12px;
-  }
+  min-height: 36px;
 }
 
 .badges {
@@ -55,28 +38,19 @@
 }
 
 .indexBadge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 32px;
-  height: 28px;
-  padding: 0 8px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  color: var(--text-secondary);
-  font-family: $font-mono;
-  font-size: 11px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 .iconBadge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   border-radius: 8px;
   color: var(--text-secondary);
   flex: 0 0 auto;
@@ -97,7 +71,7 @@
 /* 标题 + InfoTip：普通行内流，字号/行高与标题一致，InfoTip 不撑高这一行。 */
 .titleLine {
   min-width: 0;
-  font-size: clamp(18px, 1.6vw, 22px);
+  font-size: 19px;
   line-height: 1.18;
 }
 
@@ -105,7 +79,7 @@
   display: inline;
   margin: 0;
   color: var(--text-primary);
-  font-size: clamp(18px, 1.6vw, 22px);
+  font-size: 19px;
   font-weight: 680;
   line-height: 1.18;
   letter-spacing: -0.01em;

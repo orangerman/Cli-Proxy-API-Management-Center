@@ -109,7 +109,7 @@
   flex-shrink: 0;
 
   &:hover {
-    background: var(--bg-secondary);
+    background: var(--bg-tertiary);
   }
 }
 
@@ -120,5 +120,8 @@
 }
 
 .optionHighlighted {
-  background: var(--bg-secondary);
+  background: var(--bg-tertiary);
+  &.optionActive {
+    background: var(--primary-10);
+  }
 }

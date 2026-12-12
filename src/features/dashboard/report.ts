@@ -37,6 +37,43 @@ export function hasPrice(row: ModelUsageSummary) {
   return row.requests > row.emptyRequests + row.unpricedRequests;
 }
 
+export type ReportSort = {
+  key:
+    | 'name'
+    | 'requests'
+    | 'success'
+    | 'tps'
+    | 'ttftMs'
+    | 'totalTokens'
+    | 'estimatedCostUsd'
+    | 'inputTokens'
+    | 'outputTokens'
+    | 'cacheReadTokens'
+    | 'cacheWriteTokens';
+  direction: 'ascending' | 'descending';
+};
+
+export function sortUsage(rows: ModelUsageSummary[], sort: ReportSort | null) {
+  if (!sort) return rows;
+  const { key, direction } = sort;
+  const value = (row: ModelUsageSummary) => {
+    if (key === 'name') return row.model || row.date || row.device || row.ip;
+    if (key === 'success') return row.requests ? 1 - row.failed / row.requests : null;
+    if (key === 'estimatedCostUsd' && !hasPrice(row)) return null;
+    return row[key];
+  };
+  return [...rows].sort((a, b) => {
+    const left = value(a);
+    const right = value(b);
+    if (left === right) return 0;
+    if (left === null) return 1;
+    if (right === null) return -1;
+    const comparison =
+      typeof left === 'string' ? left.localeCompare(String(right)) : left - Number(right);
+    return direction === 'ascending' ? comparison : -comparison;
+  });
+}
+
 export function reportCSV(rows: ModelUsageSummary[]) {
   const quote = (value: string | number | null) => {
     if (value === null) return '';

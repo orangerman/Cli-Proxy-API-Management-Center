@@ -10,7 +10,11 @@
   padding: 10px 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all $transition-fast;
+  font-size: 14px;
+  transition:
+    background-color var(--dur-hover),
+    border-color var(--dur-hover),
+    color var(--dur-hover);
   background-color: var(--bg-secondary);
   color: var(--text-primary);
 
@@ -26,7 +30,7 @@
   }
 
   &.btn-secondary {
-    background-color: var(--bg-tertiary);
+    background-color: var(--bg-primary);
     border-color: var(--border-color);
     color: var(--text-primary);
 
@@ -48,7 +52,7 @@
   }
 
   &.btn-danger {
-    background-color: var(--danger-color);
+    background-color: color-mix(in srgb, var(--danger-color) 78%, #8a001a);
     border-color: var(--danger-color);
     color: #fff;
 
@@ -72,24 +76,13 @@
   }
 }
 
-[data-theme='dark'] {
-  .btn {
-    color: #fff;
-  }
-
-  .btn.btn-secondary,
-  .btn.btn-ghost {
-    color: #fff;
-  }
-}
-
 .input,
 textarea {
   width: 100%;
   border: 1px solid var(--border-color);
   border-radius: $radius-md;
   padding: 10px 12px;
-  background-color: var(--bg-secondary);
+  background-color: var(--bg-primary);
   color: var(--text-primary);
   transition:
     border-color $transition-fast,
@@ -245,7 +238,8 @@ textarea {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgb(7 20 48 / 38%);
+  backdrop-filter: var(--glass-backdrop-filter);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -283,7 +277,7 @@ textarea {
   background: var(--bg-primary);
   border-radius: $radius-lg;
   border: 1px solid var(--border-color);
-  box-shadow: $shadow-lg;
+  box-shadow: var(--floating-shadow);
   max-width: 100%;
   max-height: 90vh;
   overflow: hidden;
@@ -375,7 +369,7 @@ textarea {
 .modal-header {
   display: flex;
   align-items: center;
-  padding: $spacing-md $spacing-lg;
+  padding: 18px 56px 18px $spacing-lg;
   border-bottom: 1px solid var(--border-color);
 
   .modal-title {
@@ -572,4 +566,49 @@ textarea {
 
 .hint {
   color: var(--text-secondary);
+}
+
+.theme-options button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  &[aria-selected='true'] {
+    color: var(--primary-color);
+  }
+  svg {
+    flex: none;
+  }
+}
+
+.preference button {
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding-inline: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  box-shadow: none;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: var(--bg-tertiary);
+    color: var(--primary-color);
+  }
+  > svg {
+    flex: none;
+  }
+}
+
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal,
+  .modal-overlay,
+  .loading-spinner {
+    animation: none !important;
+  }
 }

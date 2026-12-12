@@ -1,36 +1,45 @@
-.bar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  margin-bottom: 12px;
-  padding: 10px 16px;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--bg-tertiary);
-}
-
-.label,
-.rate {
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
+.bar,
+.rate,
 .verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bar {
+  font-size: 13px;
+  color: var(--text-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-quinary);
+  padding: 6px 12px;
+
+  &[data-tone='good'] .verdict {
+    color: var(--success-color);
+  }
+  &[data-tone='warning'] .verdict {
+    color: var(--warning-text);
+  }
+  &[data-tone='critical'] .verdict {
+    color: var(--error-color);
+  }
+}
+
+.verdict,
+.rate strong {
+  font-weight: 600;
   color: var(--text-primary);
-  font-size: 14px;
   overflow-wrap: anywhere;
 }
 
 .rate {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: auto;
-
-  strong {
-    color: var(--text-primary);
-    font-size: 14px;
-    font-variant-numeric: tabular-nums;
+  gap: 5px;
+  &::before {
+    content: '';
+    width: 1px;
+    height: 13px;
+    background: var(--border-primary);
+    margin-inline: 5px 8px;
   }
 }

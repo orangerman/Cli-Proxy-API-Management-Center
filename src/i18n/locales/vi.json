@@ -75,6 +75,7 @@
     "subtitle": "Trung tâm Quản lý"
   },
   "login": {
+    "intro": "Kết nối với CLI Proxy API bằng khóa quản trị.",
     "connection_current": "URL hiện tại",
     "connection_edit": "Thay đổi",
     "connection_done": "Xong",
@@ -82,7 +83,7 @@
     "custom_connection_label": "URL kết nối tùy chỉnh",
     "custom_connection_placeholder": "Ví dụ: https://example.com:8317",
     "custom_connection_hint": "Mặc định dùng URL hiện tại. Ghi đè tại đây nếu cần.",
-    "remember_password_label": "Ghi nhớ mật khẩu",
+    "remember_password_label": "Ghi nhớ khóa",
     "management_key_label": "Key quản lý",
     "management_key_placeholder": "Nhập key quản lý",
     "show_key": "Hiện key",
@@ -103,6 +104,8 @@
     "error_legacy_backend": "Backend này chấp nhận Management API v0 nhưng không cung cấp v8. Vui lòng nâng cấp CLIProxyAPI lên v8 hoặc mới hơn để sử dụng trang quản lý này."
   },
   "header": {
+    "search": "Tìm trang",
+    "no_results": "Không tìm thấy trang phù hợp",
     "refresh_all": "Làm mới tất cả",
     "logout": "Đăng xuất"
   },
@@ -2017,9 +2020,9 @@
   },
   "theme": {
     "switch": "Giao diện",
-    "light": "Giấy len",
-    "white": "Trắng tinh",
-    "dark": "Tối",
+    "light": "Xám nhạt",
+    "white": "GitHub Light",
+    "dark": "GitHub Dark",
     "auto": "Theo hệ thống"
   },
   "sidebar": {

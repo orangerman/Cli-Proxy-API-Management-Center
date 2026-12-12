@@ -64,13 +64,7 @@ export function VaultPulse({ files, statusBarCache }: VaultPulseProps) {
   const overflow = files.length - bars.length;
   const delayStep = bars.length > 1 ? ENTRANCE_BUDGET_MS / (bars.length - 1) : 0;
 
-  if (bars.length === 0) {
-    return (
-      <div className={styles.pulse} aria-hidden="true">
-        <span className={styles.idleLine} />
-      </div>
-    );
-  }
+  if (bars.every((bar) => bar.state === 'idle')) return null;
 
   return (
     <div className={styles.pulse} aria-hidden="true">

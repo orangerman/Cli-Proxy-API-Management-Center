@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { InfoTip } from '@/components/ui/Tooltip';
 import { useUsageTPS } from '../hooks/useUsageTPS';
 import styles from './UsageTPS.module.scss';
 
@@ -32,7 +33,10 @@ export function UsageTPS({ refreshSignal }: { refreshSignal: number }) {
 
   return (
     <section className={styles.section} aria-labelledby="dashboard-tps-title">
-      <h2 id="dashboard-tps-title">{t('dashboard_tps.title')}</h2>
+      <div className={styles.heading}>
+        <h2 id="dashboard-tps-title">{t('dashboard_tps.title')}</h2>
+        <InfoTip label={t('dashboard_tps.title')} content={t('dashboard_tps.definition')} />
+      </div>
       <div className={styles.metrics}>
         <div className={styles.live}>
           <h3>{t('dashboard_tps.live')}</h3>
@@ -88,7 +92,6 @@ export function UsageTPS({ refreshSignal }: { refreshSignal: number }) {
           ))}
         </div>
       )}
-      <p className={styles.definition}>{t('dashboard_tps.definition')}</p>
     </section>
   );
 }

@@ -4,6 +4,18 @@ import { yaml } from '@codemirror/lang-yaml';
 import { search, searchKeymap, highlightSelectionMatches } from '@codemirror/search';
 import { applySourceChanges } from '../sourceLineEndings';
 import { keymap } from '@codemirror/view';
+import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import { tags } from '@lezer/highlight';
+
+const yamlColors = syntaxHighlighting(
+  HighlightStyle.define([
+    { tag: tags.propertyName, color: 'var(--yaml-key)' },
+    { tag: [tags.content, tags.string], color: 'var(--yaml-value)' },
+    { tag: [tags.labelName, tags.typeName], color: 'var(--yaml-tag)' },
+    { tag: tags.comment, color: 'var(--text-tertiary)', fontStyle: 'italic' },
+    { tag: tags.separator, color: 'var(--text-secondary)' },
+  ])
+);
 
 type ConfigSourceEditorProps = {
   value: string;
@@ -23,7 +35,7 @@ export default function ConfigSourceEditor({
   placeholder,
 }: ConfigSourceEditorProps) {
   const extensions = useMemo(
-    () => [yaml(), search(), highlightSelectionMatches(), keymap.of(searchKeymap)],
+    () => [yaml(), yamlColors, search(), highlightSelectionMatches(), keymap.of(searchKeymap)],
     []
   );
 

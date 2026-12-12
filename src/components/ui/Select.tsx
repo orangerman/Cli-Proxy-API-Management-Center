@@ -8,6 +8,7 @@ import {
   useState,
   type CSSProperties,
   type AriaAttributes,
+  type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { IconChevronDown } from './icons';
@@ -15,6 +16,7 @@ import styles from './Select.module.scss';
 import { resolveDropdownStyle } from './selectPosition';
 
 export interface SelectOption {
+  icon?: ReactNode;
   value: string;
   label: string;
 }
@@ -27,6 +29,8 @@ interface SelectProps {
   className?: string;
   /** 作用于挂到 body 的下拉层。 */
   dropdownClassName?: string;
+  triggerIcon?: ReactNode;
+  iconOnly?: boolean;
   dropdownMinWidth?: number;
   disabled?: boolean;
   ariaLabel?: string;
@@ -45,6 +49,8 @@ export function Select({
   placeholder,
   className,
   dropdownClassName,
+  triggerIcon,
+  iconOnly = false,
   dropdownMinWidth,
   disabled = false,
   ariaLabel,
@@ -271,6 +277,7 @@ export function Select({
               onKeyDown={handleKeyDown}
               onClick={() => commitSelection(index)}
             >
+              {opt.icon}
               {opt.label}
             </button>
           );
@@ -299,18 +306,24 @@ export function Select({
               ? `${selectId}-option-${resolvedHighlightedIndex}`
               : undefined
           }
+          title={iconOnly ? ariaLabel : undefined}
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
           aria-describedby={ariaDescribedBy}
           aria-invalid={ariaInvalid}
           disabled={disabled}
         >
-          <span className={`${styles.triggerText} ${isPlaceholder ? styles.placeholder : ''}`}>
-            {displayText}
-          </span>
-          <span className={styles.triggerIcon} aria-hidden="true">
-            <IconChevronDown size={14} />
-          </span>
+          {triggerIcon}
+          {!iconOnly && (
+            <>
+              <span className={`${styles.triggerText} ${isPlaceholder ? styles.placeholder : ''}`}>
+                {displayText}
+              </span>
+              <span className={styles.triggerIcon} aria-hidden="true">
+                <IconChevronDown size={14} />
+              </span>
+            </>
+          )}
         </button>
       </div>
       {dropdown &&

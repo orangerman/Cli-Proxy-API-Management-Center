@@ -75,6 +75,7 @@
     "subtitle": "Management Center"
   },
   "login": {
+    "intro": "Connect to CLI Proxy API with your management key.",
     "connection_current": "Current URL",
     "connection_edit": "Change",
     "connection_done": "Done",
@@ -82,7 +83,7 @@
     "custom_connection_label": "Custom Connection URL",
     "custom_connection_placeholder": "Eg: https://example.com:8317",
     "custom_connection_hint": "By default the current URL is used. Override it here if needed.",
-    "remember_password_label": "Remember password",
+    "remember_password_label": "Remember key",
     "management_key_label": "Management Key",
     "management_key_placeholder": "Enter the management key",
     "show_key": "Show key",
@@ -103,6 +104,8 @@
     "error_ssl": "SSL/TLS certificate verification failed"
   },
   "header": {
+    "search": "Search pages",
+    "no_results": "No matching pages",
     "refresh_all": "Refresh All",
     "logout": "Logout"
   },
@@ -2072,9 +2075,9 @@
   },
   "theme": {
     "switch": "Theme",
-    "light": "Wool Paper",
-    "white": "Pure White",
-    "dark": "Dark",
+    "light": "Light gray",
+    "white": "GitHub Light",
+    "dark": "GitHub Dark",
     "auto": "Follow system"
   },
   "sidebar": {

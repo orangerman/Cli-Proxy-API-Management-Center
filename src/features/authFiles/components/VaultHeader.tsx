@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
-import { IconRefreshCw, IconUpload } from '@/components/ui/icons';
+import { IconKey, IconModelCluster, IconRefreshCw, IconUpload } from '@/components/ui/icons';
 import { useRevealGroup } from '@/hooks/motion';
-import styles from './VaultHeader.module.scss';
+import styles from '@/components/layout/PageHeader.module.scss';
 
 export type VaultHeaderProps = {
   syncingModelCatalog?: boolean;
@@ -22,10 +22,6 @@ export type VaultHeaderProps = {
   onRefreshCredentials?: () => void;
 };
 
-/**
- * 凭证库头部：eyebrow（▍游标前缀）+ 标题 + mono 遥测 meta 行 + 动作区。
- * meta 行同时承载 VaultPulse 的文字等价信息（谱条本身 aria-hidden）。
- */
 export function VaultHeader(props: VaultHeaderProps) {
   const {
     syncingModelCatalog = false,
@@ -84,7 +80,7 @@ export function VaultHeader(props: VaultHeaderProps) {
             disabled={modelCatalogSyncDisabled || syncingModelCatalog}
             aria-busy={syncingModelCatalog}
           >
-            {syncingModelCatalog ? <LoadingSpinner size={14} /> : <IconRefreshCw size={14} />}
+            {syncingModelCatalog ? <LoadingSpinner size={14} /> : <IconModelCluster size={14} />}
             {t('auth_files.sync_catalog_button')}
           </button>
         )}
@@ -97,7 +93,7 @@ export function VaultHeader(props: VaultHeaderProps) {
               disableControls || loading || refreshingCredentials || credentialRefreshDisabled
             }
           >
-            {refreshingCredentials ? <LoadingSpinner size={14} /> : <IconRefreshCw size={14} />}
+            {refreshingCredentials ? <LoadingSpinner size={14} /> : <IconKey size={14} />}
             {t('auth_files.refresh_all_button')}
           </button>
         )}

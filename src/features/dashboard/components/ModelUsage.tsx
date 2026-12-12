@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconRefreshCw } from '@/components/ui/icons';
+import {
+  IconRefreshCw,
+  IconNetwork,
+  IconDollarSign,
+  IconSidebarQuota,
+  IconModelCluster,
+} from '@/components/ui/icons';
 import { Select } from '@/components/ui/Select';
 import { useAuthStore } from '@/stores';
 import { apiClient } from '@/services/api/client';
@@ -127,6 +133,7 @@ export function ModelUsage({ refreshSignal = 0 }: { refreshSignal?: number }) {
     currency: 'USD',
     minimumFractionDigits: 2,
     maximumFractionDigits: 4,
+    currencyDisplay: 'narrowSymbol',
   });
   const money = (value: number) => currency.format(value);
   const dash = '—';
@@ -135,78 +142,78 @@ export function ModelUsage({ refreshSignal = 0 }: { refreshSignal?: number }) {
     <section className={styles.section} aria-labelledby="model-usage-title" aria-busy={loading}>
       <header className={styles.header}>
         <h1 id="model-usage-title">{t('dashboard_usage.title')}</h1>
-        <button
-          className={styles.refresh}
-          type="button"
-          onClick={refresh}
-          disabled={!connected || loading || !range}
-        >
-          <IconRefreshCw size={14} />
-          {t('common.refresh')}
-        </button>
-      </header>
-      <div className={styles.filters}>
-        <div className={styles.periods} role="group" aria-label={t('dashboard_usage.period')}>
-          {USAGE_PERIODS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={period === value}
-              onClick={() => {
-                setPeriod(value);
-                if (value === 'custom') setDates(dates);
-              }}
-            >
-              {t(`dashboard_usage.period_${value}`)}
-            </button>
-          ))}
-        </div>
-        {period === 'custom' && (
-          <div className={styles.dates}>
-            <label>
-              {t('dashboard_usage.from')}
-              <input
-                type="date"
-                value={dates.start}
-                max={dates.end}
-                onChange={(event) => {
-                  setPeriod('custom');
-                  setDates({ ...dates, start: event.target.value });
+        <div className={styles.filters}>
+          <div className={styles.periods} role="group" aria-label={t('dashboard_usage.period')}>
+            {USAGE_PERIODS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={period === value}
+                onClick={() => {
+                  setPeriod(value);
+                  if (value === 'custom') setDates(dates);
                 }}
-              />
-            </label>
-            <span aria-hidden="true">—</span>
-            <label>
-              {t('dashboard_usage.to')}
-              <input
-                type="date"
-                value={dates.end}
-                min={dates.start}
-                max={calendar}
-                onChange={(event) => {
-                  setPeriod('custom');
-                  setDates({ ...dates, end: event.target.value });
-                }}
-              />
-            </label>
+              >
+                {t(`dashboard_usage.period_${value}`)}
+              </button>
+            ))}
           </div>
-        )}
-        <div className={styles.ipFilter}>
-          <span>{t('dashboard_usage.client_ip')}</span>
-          <Select
-            value={clientIP}
-            options={ipOptions}
-            onChange={setClientIP}
-            ariaLabel={t('dashboard_usage.client_ip')}
-          />
+          <div className={styles.ipFilter}>
+            <Select
+              value={clientIP}
+              options={ipOptions}
+              onChange={setClientIP}
+              ariaLabel={t('dashboard_usage.client_ip')}
+            />
+          </div>
+          <button
+            className={styles.refresh}
+            type="button"
+            title={t('common.refresh')}
+            aria-label={t('common.refresh')}
+            onClick={refresh}
+            disabled={!connected || loading || !range}
+          >
+            <IconRefreshCw size={16} />
+          </button>
         </div>
-      </div>
+      </header>
+      {period === 'custom' && (
+        <div className={styles.dates}>
+          <label>
+            {t('dashboard_usage.from')}
+            <input
+              type="date"
+              value={dates.start}
+              max={dates.end}
+              onChange={(event) => {
+                setPeriod('custom');
+                setDates({ ...dates, start: event.target.value });
+              }}
+            />
+          </label>
+          <span aria-hidden="true">—</span>
+          <label>
+            {t('dashboard_usage.to')}
+            <input
+              type="date"
+              value={dates.end}
+              min={dates.start}
+              max={calendar}
+              onChange={(event) => {
+                setPeriod('custom');
+                setDates({ ...dates, end: event.target.value });
+              }}
+            />
+          </label>
+        </div>
+      )}
       {!range && (
         <p className={styles.notice} role="alert">
           {t('dashboard_usage.invalid_range')}
         </p>
       )}
-      {error && (
+      {error && period !== 'today' && (
         <p className={styles.notice} role="alert">
           {t('dashboard_usage.error')}
         </p>
@@ -219,12 +226,29 @@ export function ModelUsage({ refreshSignal = 0 }: { refreshSignal?: number }) {
           {t('dashboard_report.skipped', { count: data?.skipped })}
         </p>
       )}
-      {period === 'today' && (
-        <TodayStatus data={data} connected={connected} loading={loading} error={error} />
-      )}
+      <div className={styles.health}>
+        {period === 'today' && (
+          <TodayStatus data={data} connected={connected} loading={loading} error={error} />
+        )}
+        {totals.failed > 0 && (
+          <div className={styles.failures}>
+            <strong>
+              {t('dashboard_report.failed')} {count(totals.failed)}
+            </strong>
+            {[...totals.failures].map(([reason, n]) => (
+              <span key={reason}>
+                {t('dashboard_report.' + reason)} {count(n)}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
       <div className={styles.totals}>
         <div>
-          <span>{t('dashboard_usage.requests')}</span>
+          <span className={styles.metricName}>
+            <IconNetwork size={17} />
+            {t('dashboard_usage.requests')}
+          </span>
           <strong>{data ? count(totals.requests) : dash}</strong>
           <span>
             {period === 'today' ? (
@@ -240,21 +264,30 @@ export function ModelUsage({ refreshSignal = 0 }: { refreshSignal?: number }) {
           </span>
         </div>
         <div>
-          <span>{t('dashboard_usage.total_tokens')}</span>
+          <span className={styles.metricName}>
+            <IconModelCluster size={17} />
+            {t('dashboard_usage.total_tokens')}
+          </span>
           <strong>{data ? count(totals.tokens) : dash}</strong>
           <span>
             {dates.start} {dates.start !== dates.end && ' – ' + dates.end}
           </span>
         </div>
         <div>
-          <span>{t('dashboard_report.hit')}</span>
+          <span className={styles.metricName}>
+            <IconSidebarQuota size={17} />
+            {t('dashboard_report.hit')}
+          </span>
           <strong>{percent(totals.cached, totals.input)}</strong>
           <span>
             {t('dashboard_report.saved')} {totals.priced ? money(totals.savings) : dash}
           </span>
         </div>
         <div>
-          <span>{t('dashboard_usage.cost')}</span>
+          <span className={styles.metricName}>
+            <IconDollarSign size={17} />
+            {t('dashboard_usage.cost')}
+          </span>
           <strong>{totals.priced ? money(totals.cost) : dash}</strong>
           <span>
             {t('dashboard_report.coverage')} {percent(totals.priced, totals.billable)}
@@ -264,20 +297,8 @@ export function ModelUsage({ refreshSignal = 0 }: { refreshSignal?: number }) {
           )}
         </div>
       </div>
-      {totals.failed > 0 && (
-        <div className={styles.failures}>
-          <strong>
-            {t('dashboard_report.failed')} {count(totals.failed)}
-          </strong>
-          {[...totals.failures].map(([reason, n]) => (
-            <span key={reason}>
-              {t('dashboard_report.' + reason)} {count(n)}
-            </span>
-          ))}
-        </div>
-      )}
       <div className={styles.charts}>
-        <UsageTrend data={data} count={count} money={money} />
+        <UsageTrend loading={loading} data={data} count={count} money={money} />
         <UsageTPS refreshSignal={refreshSignal + refreshVersion} />
       </div>
       <UsageBreakdown

@@ -12,7 +12,7 @@
   height: 48px;
   padding: 0 6px 0 2px;
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: $radius-md;
   background: var(--bg-secondary);
   color: var(--text-primary);
   cursor: grab;
@@ -47,7 +47,7 @@
 
 .serving {
   border-color: color-mix(in srgb, var(--viz-success) 55%, var(--border-color));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--viz-success) 18%, transparent);
+  background: var(--success-badge-bg);
 }
 
 .muted {
@@ -201,7 +201,7 @@
   max-width: 240px;
   padding: 4px;
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: $radius-md;
   background: var(--floating-surface);
   box-shadow: var(--floating-shadow);
   cursor: default;

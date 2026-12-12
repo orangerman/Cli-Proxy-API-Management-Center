@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { IconPlus, IconRefreshCw } from '@/components/ui/icons';
 import { useRevealGroup } from '@/hooks/motion';
-import styles from './ProvidersHeader.module.scss';
+import styles from '@/components/layout/PageHeader.module.scss';
 
 export interface ProvidersHeaderSummary {
   totalActive: number;

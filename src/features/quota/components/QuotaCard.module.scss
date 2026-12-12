@@ -7,9 +7,12 @@
   grid-template-columns: minmax(180px, 1.35fr) minmax(0, 3fr) auto;
   align-items: center;
   gap: 24px;
-  min-height: 100px;
-  padding: 22px 0;
+  min-height: 82px;
+  padding: 16px 0;
   border-bottom: 1px solid var(--border-color);
+  :global([data-stacked-key]):last-child & {
+    border-bottom: none;
+  }
 }
 
 /* 首次数据到达时的一次性级联入场；切 tab / 翻页 / 刷新不重播 */

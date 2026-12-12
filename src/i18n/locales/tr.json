@@ -75,6 +75,7 @@
     "subtitle": "Yönetim Merkezi"
   },
   "login": {
+    "intro": "Yönetim anahtarınızla CLI Proxy API’ye bağlanın.",
     "connection_current": "Geçerli URL",
     "connection_edit": "Değiştir",
     "connection_done": "Tamam",
@@ -82,7 +83,7 @@
     "custom_connection_label": "Özel Bağlantı URL'si",
     "custom_connection_placeholder": "Örnek: https://example.com:8317",
     "custom_connection_hint": "Varsayılan Olarak Geçerli URL Kullanılır. Gerekirse Buradan Değiştir.",
-    "remember_password_label": "Parolayı Hatırla",
+    "remember_password_label": "Anahtarı hatırla",
     "management_key_label": "Yönetim Anahtarı",
     "management_key_placeholder": "Yönetim Anahtarını Gir",
     "show_key": "Anahtarı göster",
@@ -103,6 +104,8 @@
     "error_ssl": "SSL/TLS Sertifika Doğrulaması Başarısız"
   },
   "header": {
+    "search": "Sayfalarda ara",
+    "no_results": "Eşleşen sayfa yok",
     "refresh_all": "Tümünü Yenile",
     "logout": "Çıkış"
   },
@@ -2072,9 +2075,9 @@
   },
   "theme": {
     "switch": "Tema",
-    "light": "Yün Kağıt",
-    "white": "Saf Beyaz",
-    "dark": "Koyu",
+    "light": "Açık gri",
+    "white": "GitHub Light",
+    "dark": "GitHub Dark",
     "auto": "Sistemi İzle"
   },
   "sidebar": {

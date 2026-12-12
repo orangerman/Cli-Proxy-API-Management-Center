@@ -26,7 +26,7 @@
   gap: 8px 12px;
   min-width: 0;
   padding: 10px 10px 10px 16px;
-  border-radius: 16px;
+  border-radius: $radius-lg;
   --glass-blur: 14px;
   border: 1px solid var(--glass-border);
   background: var(--glass-bg);
@@ -61,7 +61,7 @@
   align-items: center;
   gap: 7px;
   border: 0;
-  border-radius: $radius-full;
+  border-radius: $radius-md;
   padding: 9px 16px;
   background: var(--primary-solid);
   color: var(--primary-contrast);
@@ -93,7 +93,7 @@
   display: inline-flex;
   align-items: center;
   border: 0;
-  border-radius: $radius-full;
+  border-radius: $radius-md;
   padding: 9px 12px;
   background: none;
   color: var(--text-secondary);
@@ -123,7 +123,7 @@
 @media (hover: hover) and (pointer: fine) {
   .savePill:hover:not(:disabled) {
     background: var(--primary-solid-hover);
-    box-shadow: 0 12px 26px color-mix(in srgb, var(--primary-solid) 22%, transparent);
+    box-shadow: var(--shadow);
   }
 
   .ghostAction:hover:not(:disabled) {

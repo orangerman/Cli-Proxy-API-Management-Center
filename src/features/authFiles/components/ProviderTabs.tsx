@@ -1,5 +1,5 @@
 import { ProviderArtwork } from '@/components/common/ProviderArtwork';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconFilterAll } from '@/components/ui/icons';
 import {
@@ -22,7 +22,7 @@ export type ProviderTabsProps = {
 
 /**
  * 提供商过滤 tabs：水平排布，支持鼠标滚轮与触屏横向滚动。
- * 品牌色只出现在图标上，激活态是文字 + 2px 墨色下划线。
+ * 支持方向键切换，Home 和 End 跳转首尾。
  */
 export function ProviderTabs({
   types,
@@ -43,9 +43,42 @@ export function ProviderTabs({
     return () => strip.removeEventListener('wheel', onWheel);
   }, []);
 
+  useEffect(() => {
+    const strip = tabsRef.current;
+    const current = strip?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    if (!strip || !current) return;
+    const { left, right } = current.getBoundingClientRect();
+    const bounds = strip.getBoundingClientRect();
+    if (left < bounds.left) strip.scrollLeft += left - bounds.left;
+    else if (right > bounds.right) strip.scrollLeft += right - bounds.right;
+  }, [active, types]);
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let next;
+    switch (event.key) {
+      case 'ArrowRight':
+        next = (index + 1) % types.length;
+        break;
+      case 'ArrowLeft':
+        next = (index - 1 + types.length) % types.length;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = types.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    tabsRef.current?.querySelectorAll('button')[next]?.focus({ preventScroll: true });
+    onChange(types[next]);
+  };
+
   return (
     <div ref={tabsRef} className={styles.tabs} role="group" aria-label={t('auth_files.filter_all')}>
-      {types.map((type) => {
+      {types.map((type, index) => {
         const isActive = active === type;
         const label = type === 'all' ? t('auth_files.filter_all') : getTypeLabel(t, type);
         const iconSrc = type === 'all' ? null : getAuthFileIcon(type, resolvedTheme);
@@ -56,6 +89,7 @@ export function ProviderTabs({
             type="button"
             className={`${styles.tab} ${isActive ? styles.tabActive : ''}`}
             aria-pressed={isActive}
+            onKeyDown={(event) => handleKeyDown(event, index)}
             onClick={() => onChange(type)}
           >
             {type === 'all' ? (
